@@ -1,7 +1,7 @@
 # STATUS
 
 - Terakhir diperbarui: 2026-12-01 17:19 WIB
-- Commit implementasi terakhir: `18bbe1f` - catatan kesiapan F4-1 sebelum tugas ini
+- Commit implementasi terakhir: `efa71e6` - tarif berversi dan alur persetujuan (README 3.4)
 - Branch: `main`
 - Fase aktif: 4 - Tarif
 - Tugas selesai: F2-1 - Better Auth, sesi, dan akun lokal; F2-2 - hak akses server dan pengelolaan akun; F3-1 - wilayah dan kategori; F3-2 - data pelanggan dan perlindungan master; F3-3 - templat CSV dan impor pelanggan; F4-1 - tarif berversi, usulan Bendahara, keputusan Ketua, audit, dan notifikasi transaksional
