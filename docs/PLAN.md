@@ -25,11 +25,11 @@
 
 ## Fase 3 - Data Induk
 
-| ID   | Tugas                                                                 | Bagian README | Dependensi | Status   |
-| ---- | --------------------------------------------------------------------- | ------------- | ---------- | -------- |
-| F3-1 | Implementasikan wilayah/kategori, hierarki, kode, dan pengelolaannya  | 3.2, 4        | F2-2       | selesai  |
-| F3-2 | Implementasikan pelanggan serta batas hapus master yang dipakai aktif | 3.2, 3.3      | F3-1       | siap     |
-| F3-3 | Implementasikan templat dan impor CSV dengan validasi per baris       | 3.3           | F3-2       | menunggu |
+| ID   | Tugas                                                                     | Bagian README | Dependensi | Status  |
+| ---- | ------------------------------------------------------------------------- | ------------- | ---------- | ------- |
+| F3-1 | Implementasikan wilayah/kategori, hierarki, kode, dan pengelolaannya      | 3.2, 4        | F2-2       | selesai |
+| F3-2 | Implementasikan data pelanggan, kode, pencarian, status, dan relasi warga | 3.2, 3.3      | F3-1       | selesai |
+| F3-3 | Implementasikan templat dan impor CSV dengan validasi per baris           | 3.3           | F3-2       | siap    |
 
 ## Fase 3 dan seterusnya
 

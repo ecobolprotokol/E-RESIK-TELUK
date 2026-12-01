@@ -1,32 +1,32 @@
 # STATUS
 
-- Terakhir diperbarui: 2026-12-01 08:48 WIB
-- Commit implementasi terakhir: `99bde1f` - pengelolaan wilayah dan kategori (README 3.2, 4)
+- Terakhir diperbarui: 2026-12-01 16:15 WIB
+- Commit implementasi terakhir: `80e165f` - pengelolaan pelanggan (README 3.2, 3.3)
 - Branch: `main`
 - Fase aktif: 3 - Data Induk
-- Tugas selesai: F2-1 - Better Auth, sesi, dan akun lokal; F2-2 - hak akses server dan pengelolaan akun; F3-1 - wilayah dan kategori
+- Tugas selesai: F2-1 - Better Auth, sesi, dan akun lokal; F2-2 - hak akses server dan pengelolaan akun; F3-1 - wilayah dan kategori; F3-2 - pelanggan, kode, pencarian, status, relasi akun warga, dan perlindungan data master
 - Tugas berjalan: tidak ada
-- Tugas siap: F3-2 - pelanggan serta perlindungan hapus master yang dipakai pelanggan aktif
+- Tugas siap: F3-3 - templat dan impor CSV dengan validasi per baris
 
 ## Gerbang terakhir
 
-| Gerbang                 | Hasil | Catatan                                                                                     |
-| ----------------------- | ----- | ------------------------------------------------------------------------------------------- |
-| `pnpm format:check`     | Lulus | Seluruh berkas yang didukung Prettier terformat                                             |
-| `pnpm lint`             | Lulus | ESLint tanpa peringatan                                                                     |
-| `pnpm typecheck`        | Lulus | TypeScript strict                                                                           |
-| `pnpm test`             | Lulus | 195 tes unit lulus                                                                          |
-| `pnpm build`            | Lulus | Build produksi Next.js 16.4.6 berhasil dengan konfigurasi environment lokal sementara       |
-| `pnpm test:integration` | Lulus | 14 tes lulus pada PostgreSQL 16 lokal; migrasi diterapkan                                   |
-| `pnpm test:e2e`         | Lulus | 4 tes browser lulus pada PostgreSQL lokal; dijalankan di checkout terisolasi pada port 3001 |
+| Gerbang                 | Hasil | Catatan                                                                                  |
+| ----------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| `pnpm format:check`     | Lulus | Seluruh berkas yang didukung Prettier terformat                                          |
+| `pnpm lint`             | Lulus | ESLint tanpa peringatan                                                                  |
+| `pnpm typecheck`        | Lulus | TypeScript strict                                                                        |
+| `pnpm test`             | Lulus | 195 tes unit lulus                                                                       |
+| `pnpm build`            | Lulus | Build produksi Next.js 16.4.6 berhasil pada checkout terisolasi dengan environment lokal |
+| `pnpm test:integration` | Lulus | 16 tes lulus pada PostgreSQL lokal; migrasi diterapkan                                   |
+| `pnpm test:e2e`         | Lulus | 5 tes browser lulus pada PostgreSQL lokal di checkout terisolasi, port 3001              |
 
 ## Verifikasi tambahan
 
-- `pnpm db:generate` berhasil; tidak ada perubahan skema tambahan setelah migrasi dibuat.
-- Tes integrasi mencakup penolakan akses untuk seluruh aksi CRUD wilayah/kategori, hierarki RW → RT → blok, kode stabil, duplikasi, audit, dan perlindungan wilayah yang ditugaskan ke akun petugas.
-- Migrasi diuji pada skema lokal dengan `region_id` lama: nilai lama dipertahankan, penetapan baru yang tidak valid ditolak, dan pembaruan akun yang tidak mengganti wilayahnya tetap berjalan.
+- `pnpm db:generate` berhasil; migrasi F3-2 tidak memerlukan perubahan tambahan.
+- Tes integrasi mencakup validasi data pelanggan, kode stabil, pencarian NIK, relasi akun warga satu-ke-satu, audit, penolakan akses, serta perlindungan wilayah/kategori yang digunakan pelanggan.
+- E2E mencakup alur pelanggan, perubahan status, tautan akun warga, pencarian, serta penolakan penghapusan wilayah dan kategori terpakai.
 - Environment dan PostgreSQL tes hanya disediakan sementara untuk perintah validasi; tidak ada kredensial atau konfigurasi tes yang ditambahkan ke repo.
-- Container PostgreSQL tes dan checkout E2E sementara sudah dibersihkan.
+- Container PostgreSQL tes dan checkout E2E sementara akan dibersihkan setelah pencatatan hasil.
 
 ## Menunggu data pengelola
 
@@ -36,11 +36,11 @@
 
 ## Blocker
 
-Tidak ada blocker akses lokal atau eksternal. Perlindungan penghapusan wilayah/kategori yang dipakai pelanggan aktif akan diselesaikan pada F3-2 setelah skema pelanggan tersedia. Pengujian lokal menggunakan PostgreSQL sungguhan; Neon, Vercel, dan deployment tidak termasuk kriteria penerimaan.
+Tidak ada blocker. Pengujian menggunakan PostgreSQL lokal sungguhan; integrasi Neon/Vercel dan deployment bukan kriteria penerimaan.
 
 ## Langkah berikutnya
 
-Mulai F3-2: implementasikan data pelanggan, kode, pencarian, status, dan batas hapus wilayah/kategori yang dipakai pelanggan aktif (README 3.2, 3.3).
+Mulai F3-3: sediakan templat CSV resmi dan impor pelanggan dengan validasi tiap baris serta pratinjau kesalahan sebelum penyimpanan (README 3.3).
 
 ## Keputusan sesi ini
 
@@ -49,3 +49,4 @@ Mulai F3-2: implementasikan data pelanggan, kode, pencarian, status, dan batas h
 - F2-1 selesai; Better Auth, akun bootstrap lokal, dan alur sesi diuji. Keputusan render sesi Next.js 16 tercatat di [decisions.md](./decisions.md).
 - F2-2 selesai; pemetaan izin mengikuti tanggung jawab README, akun Sekretaris ditandai terverifikasi, dan perubahan peran sendiri ditolak. Keputusan tercatat di [decisions.md](./decisions.md).
 - F3-1 selesai; wilayah RW → RT → blok, kode stabil, kategori unik, dan kompatibilitas `region_id` lama diterapkan. Keputusan rincinya tercatat di [decisions.md](./decisions.md).
+- F3-2 selesai; pelanggan, kode stabil, pencarian, status, relasi akun warga, audit, dan perlindungan master diterapkan serta diverifikasi lokal. Keputusan rincinya tercatat di [decisions.md](./decisions.md).
