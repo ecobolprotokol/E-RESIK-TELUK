@@ -29,11 +29,17 @@
 | ---- | ------------------------------------------------------------------------- | ------------- | ---------- | ------- |
 | F3-1 | Implementasikan wilayah/kategori, hierarki, kode, dan pengelolaannya      | 3.2, 4        | F2-2       | selesai |
 | F3-2 | Implementasikan data pelanggan, kode, pencarian, status, dan relasi warga | 3.2, 3.3      | F3-1       | selesai |
-| F3-3 | Implementasikan templat dan impor CSV dengan validasi per baris           | 3.3           | F3-2       | siap    |
+| F3-3 | Implementasikan templat dan impor CSV dengan validasi per baris           | 3.3           | F3-2       | selesai |
 
-## Fase 3 dan seterusnya
+## Fase 4 - Tarif
 
-Urutan pelaksanaan mengikuti fase pada [AGENTS.md](../AGENTS.md): autentikasi dan hak akses; data induk; tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
+| ID   | Tugas                                                                                              | Bagian README | Dependensi | Status |
+| ---- | -------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------ |
+| F4-1 | Implementasikan tarif berversi per kategori/wilayah, tanggal berlaku, dasar hukum, dan persetujuan | 3.4, 4        | F3-1       | siap   |
+
+## Fase berikutnya
+
+Urutan pelaksanaan selanjutnya mengikuti [AGENTS.md](../AGENTS.md): tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
 
 ## Kriteria penyelesaian proyek
 
