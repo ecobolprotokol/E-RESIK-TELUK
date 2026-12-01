@@ -1,7 +1,7 @@
 # STATUS
 
 - Terakhir diperbarui: 2026-12-01 14:00 WIB
-- Commit terakhir: ae63be9 docs(status): catat fondasi fase 0
+- Commit terakhir: 2ffe7e5 docs(scope): tetapkan verifikasi lokal tanpa syarat deployment
 - Branch: main
 - Fase aktif: 1 - Basis Data dan Konfigurasi
 - Tugas berjalan: F1-1 (siap dimulai)
