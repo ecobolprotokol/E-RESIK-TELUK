@@ -33,9 +33,9 @@
 
 ## Fase 4 - Tarif
 
-| ID   | Tugas                                                                                              | Bagian README | Dependensi | Status |
-| ---- | -------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------ |
-| F4-1 | Implementasikan tarif berversi per kategori/wilayah, tanggal berlaku, dasar hukum, dan persetujuan | 3.4, 4        | F3-1       | siap   |
+| ID   | Tugas                                                                                              | Bagian README | Dependensi | Status  |
+| ---- | -------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------- |
+| F4-1 | Implementasikan tarif berversi per kategori/wilayah, tanggal berlaku, dasar hukum, dan persetujuan | 3.4, 4        | F3-1       | selesai |
 
 ## Fase berikutnya
 

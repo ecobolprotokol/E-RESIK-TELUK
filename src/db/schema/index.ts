@@ -14,3 +14,4 @@ export {
 } from "./auth";
 export { regionLevelEnum, regions } from "./regions";
 export { appSettings } from "./settings";
+export { notifications, tariffStatusEnum, tariffs } from "./tariffs";

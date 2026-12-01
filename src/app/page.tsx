@@ -32,6 +32,14 @@ export default async function Home() {
                 </Link>
               </nav>
             ) : null}
+            {session.user.role === "bendahara" ||
+            session.user.role === "ketua" ? (
+              <nav className="mt-4 flex justify-center gap-4">
+                <Link className="text-teal-800 underline" href="/tariffs">
+                  Tarif
+                </Link>
+              </nav>
+            ) : null}
             <SignOutButton />
           </>
         ) : (

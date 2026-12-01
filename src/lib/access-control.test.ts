@@ -16,6 +16,7 @@ const expectedPermissions: Record<
   pelindung: ["reports.read"],
   ketua: [
     "settings.manage",
+    "tariffs.read",
     "tariffs.approve",
     "payments.cancel.approve.large",
     "periods.reopen",
@@ -28,6 +29,7 @@ const expectedPermissions: Record<
     "announcements.manage",
   ],
   bendahara: [
+    "tariffs.read",
     "tariffs.propose",
     "payments.manage",
     "payments.cancel.approve",

@@ -3,6 +3,7 @@ import { applicationRoleSchema, type ApplicationRole } from "./roles";
 export const accessPermissions = [
   "reports.read",
   "settings.manage",
+  "tariffs.read",
   "tariffs.propose",
   "tariffs.approve",
   "payments.manage",
@@ -37,6 +38,7 @@ export const regionScopedRoles = [
 const rolesByPermission = {
   "reports.read": ["pelindung"],
   "settings.manage": ["ketua"],
+  "tariffs.read": ["ketua", "bendahara"],
   "tariffs.propose": ["bendahara"],
   "tariffs.approve": ["ketua"],
   "payments.manage": ["bendahara"],
