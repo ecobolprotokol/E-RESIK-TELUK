@@ -1,4 +1,12 @@
-export default function Home() {
+import Link from "next/link";
+import { SignOutButton } from "@/app/sign-out-button";
+import { getCurrentSession } from "@/lib/auth-session";
+
+export const instant = false;
+
+export default async function Home() {
+  const session = await getCurrentSession();
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
       <section className="text-center">
@@ -6,6 +14,21 @@ export default function Home() {
         <p className="mt-3 text-slate-600">
           Sistem Manajemen Retribusi Sampah Kelurahan Teluk
         </p>
+        {session ? (
+          <>
+            <p className="mt-6 text-slate-700">
+              Masuk sebagai {session.user.name}
+            </p>
+            <SignOutButton />
+          </>
+        ) : (
+          <Link
+            className="mt-6 inline-block rounded-md bg-teal-800 px-4 py-2 font-medium text-white"
+            href="/sign-in"
+          >
+            Masuk
+          </Link>
+        )}
       </section>
     </main>
   );

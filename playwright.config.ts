@@ -1,13 +1,18 @@
 import { defineConfig } from "@playwright/test";
+import { config as loadDotEnv } from "dotenv";
+
+loadDotEnv({ path: ".env.local" });
+
+const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./tests/e2e",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL,
   },
   webServer: {
     command: "pnpm dev",
-    url: "http://127.0.0.1:3000",
+    url: baseURL,
     reuseExistingServer: true,
   },
 });

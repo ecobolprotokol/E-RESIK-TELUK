@@ -8,6 +8,13 @@
       "when": 1796109382372,
       "tag": "0000_initial_settings_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796110646977,
+      "tag": "0001_authentication_tables",
+      "breakpoints": true
     }
   ]
 }

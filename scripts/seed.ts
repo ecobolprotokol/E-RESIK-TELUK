@@ -1,8 +1,8 @@
 import { config as loadDotEnv } from "dotenv";
-import { assertSeedingAllowed } from "../src/lib/seed-policy";
+import { assertDatabaseSetupAllowed } from "../src/lib/database-setup-policy";
 
 loadDotEnv({ path: ".env.local" });
-assertSeedingAllowed(process.env);
+assertDatabaseSetupAllowed(process.env, "seeding");
 
 const [{ db, closeDatabase }, { appSettings }] = await Promise.all([
   import("../src/db"),

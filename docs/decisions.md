@@ -34,3 +34,17 @@
 - Pilihan: Simpan pengaturan sebagai satu baris `app_settings` dengan constraint singleton; tetapkan default README yang diketahui pada migrasi; biarkan detail pengelola yang belum diberikan kosong. Simpan audit pada `audit_logs` dan tolak UPDATE/DELETE melalui trigger database. `actor_id` nullable sampai skema autentikasi tersedia.
 - Alasan: Menegakkan nilai default dan sifat append-only di database tanpa menebak data pengelola atau membuat dependensi prematur pada skema autentikasi.
 - Dampak: Seed pengaturan bersifat idempoten dan menolak production; identitas aktor dapat dihubungkan pada fase autentikasi.
+
+## 2026-12-01 - Autentikasi lokal dan akun bootstrap
+
+- Masalah: README menyebut delapan peran dan bootstrap Super Admin, tetapi tidak mendefinisikan peran Super Admin terpisah.
+- Pilihan: Gunakan Better Auth 1.7.29 dengan adapter Drizzle resmi, autentikasi email/kata sandi, sesi database, dan pendaftaran mandiri dinonaktifkan. Akun bootstrap pertama memakai peran `ketua`, satu dari delapan peran README; nama, email, dan kata sandi disediakan melalui environment lokal. `region_id` tetap nullable sampai fase data wilayah.
+- Alasan: Menjaga model peran sesuai README, mencegah pembuatan akun publik, dan tidak mengarang identitas pengelola atau struktur wilayah sebelum tersedia.
+- Dampak: Akun awal dibuat melalui perintah lokal khusus; akun tambahan dan pemeriksaan otorisasi server ditangani pada F2-2.
+
+## 2026-12-01 - Render halaman yang bergantung pada sesi
+
+- Masalah: Halaman utama dan masuk membaca sesi dari header permintaan, sehingga Next.js 16.4.6 menolak validasi prerender instan untuk kedua rute.
+- Pilihan: Tetapkan `export const instant = false` pada `/` dan `/sign-in`, sesuai rekomendasi runtime Next.js untuk rute yang perlu data permintaan secara blocking.
+- Alasan: Sesi autentikasi berasal dari cookie permintaan dan tidak dapat ditentukan saat prerender.
+- Dampak: Kedua halaman dirender saat diminta; build produksi dan alur E2E lokal lulus.

@@ -13,24 +13,34 @@ const environmentSchema = z
     BETTER_AUTH_URL: z.url(),
     APP_URL: z.url(),
     CRON_SECRET: z.string().min(32),
-    BOOTSTRAP_ADMIN_EMAIL: z.email().optional(),
+    BOOTSTRAP_ADMIN_NAME: z.string().trim().min(1).max(255).optional(),
+    BOOTSTRAP_ADMIN_EMAIL: z
+      .email()
+      .transform((email) => email.toLowerCase())
+      .optional(),
     BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).optional(),
   })
   .superRefine((environment, context) => {
-    const hasBootstrapEmail = environment.BOOTSTRAP_ADMIN_EMAIL !== undefined;
-    const hasBootstrapPassword =
-      environment.BOOTSTRAP_ADMIN_PASSWORD !== undefined;
+    const bootstrapFields = [
+      "BOOTSTRAP_ADMIN_NAME",
+      "BOOTSTRAP_ADMIN_EMAIL",
+      "BOOTSTRAP_ADMIN_PASSWORD",
+    ] as const;
+    const hasAnyBootstrapField = bootstrapFields.some(
+      (field) => environment[field] !== undefined,
+    );
 
-    if (hasBootstrapEmail !== hasBootstrapPassword) {
-      context.addIssue({
-        code: "custom",
-        path: [
-          hasBootstrapEmail
-            ? "BOOTSTRAP_ADMIN_PASSWORD"
-            : "BOOTSTRAP_ADMIN_EMAIL",
-        ],
-        message: "Bootstrap email and password must be configured together",
-      });
+    if (hasAnyBootstrapField) {
+      for (const field of bootstrapFields) {
+        if (environment[field] === undefined) {
+          context.addIssue({
+            code: "custom",
+            path: [field],
+            message:
+              "Bootstrap name, email, and password must be configured together",
+          });
+        }
+      }
     }
   });
 

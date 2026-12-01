@@ -25,12 +25,26 @@ describe("parseEnvironment", () => {
     ).toThrow(ZodError);
   });
 
-  it("requires bootstrap email and password together", () => {
+  it("requires bootstrap name, email, and password together", () => {
     expect(() =>
       parseEnvironment({
         ...validEnvironment,
         BOOTSTRAP_ADMIN_EMAIL: "admin@example.test",
       }),
     ).toThrow(ZodError);
+  });
+
+  it("normalizes the bootstrap email and accepts a complete configuration", () => {
+    expect(
+      parseEnvironment({
+        ...validEnvironment,
+        BOOTSTRAP_ADMIN_NAME: "  Local Administrator ",
+        BOOTSTRAP_ADMIN_EMAIL: "ADMIN@example.test",
+        BOOTSTRAP_ADMIN_PASSWORD: "a-secure-local-password",
+      }),
+    ).toMatchObject({
+      BOOTSTRAP_ADMIN_NAME: "Local Administrator",
+      BOOTSTRAP_ADMIN_EMAIL: "admin@example.test",
+    });
   });
 });

@@ -6,12 +6,15 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { authUser } from "./auth";
 
 export const auditLogs = pgTable(
   "audit_logs",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    actorId: text("actor_id"),
+    actorId: text("actor_id").references(() => authUser.id, {
+      onDelete: "set null",
+    }),
     action: text("action").notNull(),
     entityType: text("entity_type").notNull(),
     entityId: text("entity_id"),
