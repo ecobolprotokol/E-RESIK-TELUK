@@ -18,10 +18,10 @@
 
 ## Fase 2 - Autentikasi dan Hak Akses
 
-| ID   | Tugas                                             | Bagian README | Dependensi | Status   |
-| ---- | ------------------------------------------------- | ------------- | ---------- | -------- |
-| F2-1 | Implementasikan Better Auth, sesi, dan akun lokal | 4, 6, 7, 10   | F1-2       | selesai  |
-| F2-2 | Tegakkan hak akses server dan pengelolaan akun    | 3.17, 4, 16   | F2-1       | siap     |
+| ID   | Tugas                                             | Bagian README | Dependensi | Status  |
+| ---- | ------------------------------------------------- | ------------- | ---------- | ------- |
+| F2-1 | Implementasikan Better Auth, sesi, dan akun lokal | 4, 6, 7, 10   | F1-2       | selesai |
+| F2-2 | Tegakkan hak akses server dan pengelolaan akun    | 3.17, 4, 16   | F2-1       | siap    |
 
 ## Fase 3 dan seterusnya
 
