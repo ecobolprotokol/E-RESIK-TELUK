@@ -60,17 +60,17 @@ Menampilkan ringkasan retribusi: jumlah pelanggan aktif, tagihan periode berjala
 
 - **Wilayah** disusun berjenjang: RW, RT, atau blok. Setiap wilayah memiliki kode unik yang tidak berubah setelah dibuat.
 - **Kategori pelanggan** menentukan tarif, misalnya rumah tangga, warung, usaha, atau fasilitas umum. Nama kategori harus unik.
-- Wilayah dan kategori yang masih dipakai pelanggan aktif tidak dapat dihapus.
+- Wilayah dan kategori yang masih dipakai pelanggan tidak dapat dihapus.
 
 ### 3.3 Warga dan Pelanggan
 
 - Data pelanggan meliputi nama, NIK (opsional, 16 digit), nomor HP, alamat, wilayah, kategori, dan tanggal mulai layanan.
-- Kode pelanggan dibuat otomatis dengan format `PLG-KODEWILAYAH-NNNNNN`.
+- Kode pelanggan dibuat otomatis dengan format `PLG-KODEWILAYAH-NNNNNN` dan tetap setelah dibuat, termasuk saat wilayah pelanggan diperbarui.
 - Pencarian berdasarkan nama, kode, alamat, atau NIK.
 - Impor massal dari CSV dengan templat resmi. Setiap baris divalidasi, dan daftar kesalahan ditampilkan sebelum data disimpan.
-- Status pelanggan: aktif, nonaktif, atau pindah. Pelanggan nonaktif tidak menerima tagihan baru sejak tanggal berhentinya.
+- Status pelanggan: aktif, nonaktif, atau pindah. Status nonaktif/pindah menyimpan tanggal berhenti layanan; pelanggan tersebut tidak menerima tagihan baru setelah tanggal itu.
 - Pelanggan yang memiliki riwayat tagihan atau pembayaran tidak dihapus, melainkan dinonaktifkan.
-- Setiap pelanggan dapat ditautkan dengan satu akun warga untuk mengakses portal.
+- Setiap pelanggan dapat ditautkan dengan satu akun warga untuk mengakses portal; satu akun warga hanya dapat ditautkan ke satu pelanggan.
 
 ### 3.4 Tarif
 

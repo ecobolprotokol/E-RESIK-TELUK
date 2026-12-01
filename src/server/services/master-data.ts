@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { PostgresError } from "postgres";
 import { db } from "@/db";
-import { auditLogs, authUser, customerCategories, regions } from "@/db/schema";
+import {
+  auditLogs,
+  authUser,
+  customerCategories,
+  customers,
+  regions,
+} from "@/db/schema";
 import { assertCanAccess, type AccessActor } from "@/lib/access-control";
 import type {
   CategoryDto,
@@ -28,7 +34,8 @@ type RegionDeleteResult =
   | { status: "deleted" }
   | { status: "not_found" }
   | { status: "has_children" }
-  | { status: "assigned_to_user" };
+  | { status: "assigned_to_user" }
+  | { status: "assigned_to_customer" };
 
 type CreateCategoryResult =
   { status: "saved"; category: CategoryDto } | { status: "conflict" };
@@ -39,7 +46,10 @@ type UpdateCategoryResult =
   | { status: "conflict" }
   | { status: "not_found" };
 
-type CategoryDeleteResult = { status: "deleted" } | { status: "not_found" };
+type CategoryDeleteResult =
+  | { status: "deleted" }
+  | { status: "not_found" }
+  | { status: "assigned_to_customer" };
 
 export async function listRegions(actor: AccessActor): Promise<RegionDto[]> {
   assertCanAccess(actor, "regions.manage");
@@ -234,6 +244,15 @@ export async function deleteRegion(
       return { status: "assigned_to_user" };
     }
 
+    const [assignedCustomer] = await transaction
+      .select({ id: customers.id })
+      .from(customers)
+      .where(eq(customers.regionId, id))
+      .limit(1);
+    if (assignedCustomer) {
+      return { status: "assigned_to_customer" };
+    }
+
     await transaction.delete(regions).where(eq(regions.id, id));
     await transaction.insert(auditLogs).values({
       actorId: actor.id,
@@ -360,16 +379,31 @@ export async function deleteCategory(
 
   return db.transaction(async (transaction) => {
     const [current] = await transaction
-      .delete(customerCategories)
-      .where(eq(customerCategories.id, id))
-      .returning({
+      .select({
         id: customerCategories.id,
         name: customerCategories.name,
-      });
+      })
+      .from(customerCategories)
+      .where(eq(customerCategories.id, id))
+      .for("update")
+      .limit(1);
 
     if (!current) {
       return { status: "not_found" };
     }
+
+    const [assignedCustomer] = await transaction
+      .select({ id: customers.id })
+      .from(customers)
+      .where(eq(customers.categoryId, id))
+      .limit(1);
+    if (assignedCustomer) {
+      return { status: "assigned_to_customer" };
+    }
+
+    await transaction
+      .delete(customerCategories)
+      .where(eq(customerCategories.id, id));
 
     await transaction.insert(auditLogs).values({
       actorId: actor.id,

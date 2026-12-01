@@ -140,6 +140,15 @@ export async function DELETE(request: Request): Promise<Response> {
       { status: 409 },
     );
   }
+  if (result.status === "assigned_to_customer") {
+    return Response.json(
+      {
+        message:
+          "Wilayah tidak dapat dihapus selama masih digunakan pelanggan.",
+      },
+      { status: 409 },
+    );
+  }
 
   return new Response(null, { status: 204 });
 }

@@ -83,6 +83,12 @@ export async function PATCH(request: Request): Promise<Response> {
       { status: 403 },
     );
   }
+  if (result.status === "linked_to_customer") {
+    return Response.json(
+      { message: "Akun warga masih tertaut ke pelanggan." },
+      { status: 409 },
+    );
+  }
   if (result.status === "region_required") {
     return Response.json(
       { message: "Peran petugas harus memiliki ID wilayah." },

@@ -1,6 +1,11 @@
 export { auditLogs } from "./audit-logs";
 export { customerCategories } from "./categories";
 export {
+  customerCodeSequence,
+  customerStatusEnum,
+  customers,
+} from "./customers";
+export {
   applicationRoleEnum,
   authAccount,
   authSession,

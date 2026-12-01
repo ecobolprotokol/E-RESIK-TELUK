@@ -117,6 +117,15 @@ export async function DELETE(request: Request): Promise<Response> {
       { status: 404 },
     );
   }
+  if (result.status === "assigned_to_customer") {
+    return Response.json(
+      {
+        message:
+          "Kategori tidak dapat dihapus selama masih digunakan pelanggan.",
+      },
+      { status: 409 },
+    );
+  }
 
   return new Response(null, { status: 204 });
 }

@@ -36,7 +36,11 @@ test("secretary creates hierarchical regions and customer categories", async ({
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(secretary.email);
   await page.getByLabel("Kata sandi").fill(secretary.password);
+  const signInResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/auth/sign-in/email"),
+  );
   await page.getByRole("button", { name: "Masuk" }).click();
+  expect((await signInResponse).status()).toBe(200);
   await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Wilayah dan kategori" }).click();
   await expect(

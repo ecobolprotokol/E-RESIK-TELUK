@@ -21,6 +21,9 @@ export default async function Home() {
             </p>
             {session.user.role === "sekretaris" ? (
               <nav className="mt-4 flex justify-center gap-4">
+                <Link className="text-teal-800 underline" href="/customers">
+                  Data pelanggan
+                </Link>
                 <Link className="text-teal-800 underline" href="/users">
                   Pengelolaan akun
                 </Link>

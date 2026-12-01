@@ -7,6 +7,7 @@ import {
   authAccount,
   authSession,
   authUser,
+  customers,
   regions,
 } from "@/db/schema";
 import {
@@ -31,6 +32,7 @@ export type UpdateManagedUserResult =
   | { status: "not_found" }
   | { status: "invalid_region" }
   | { status: "self_role_change" }
+  | { status: "linked_to_customer" }
   | { status: "region_required" };
 
 export async function listManagedUsers(
@@ -155,6 +157,17 @@ export async function updateManagedUser(
 
     if (current.id === actor.id && nextRole !== current.role) {
       return { status: "self_role_change" };
+    }
+
+    if (current.role === "warga" && nextRole !== "warga") {
+      const [linkedCustomer] = await transaction
+        .select({ id: customers.id })
+        .from(customers)
+        .where(eq(customers.residentUserId, current.id))
+        .limit(1);
+      if (linkedCustomer) {
+        return { status: "linked_to_customer" };
+      }
     }
 
     if (roleRequiresRegion(nextRole) && !nextRegionId) {

@@ -49,6 +49,8 @@ test("user can sign in and end the local session", async ({ page }) => {
 
   await page.goto("/users");
   await expect(page).toHaveURL("/");
+  await page.goto("/customers");
+  await expect(page).toHaveURL("/");
   await page.goto("/master-data");
   await expect(page).toHaveURL("/");
 
