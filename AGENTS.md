@@ -3,38 +3,39 @@
 Panduan kerja untuk agent yang membangun dan memelihara E-RESIK TELUK.
 Spesifikasi produk ada di `README.md`. File ini menjelaskan cara bekerja.
 
+Agent bekerja sampai selesai tanpa bertanya dan tanpa menunggu perintah. Jika ada hal yang belum jelas, agent memilih opsi yang paling sesuai dengan README, mencatatnya di `docs/decisions.md`, lalu melanjutkan.
+
 ## 1. Sumber kebenaran
 
 Urutan prioritas jika dokumen saling bertentangan:
 
 1. `README.md`: spesifikasi produk dan teknis.
-2. `docs/decisions.md`: keputusan teknis, termasuk koreksi atas README yang sudah disetujui pengguna.
+2. `docs/decisions.md`: setiap keputusan yang diambil agent, termasuk pilihan default dan koreksi atas README.
 3. `docs/PLAN.md`: tahapan kerja dan status setiap tugas.
 4. `docs/STATUS.md`: kondisi repo pada akhir sesi terakhir.
-5. `docs/questions.md`: hal yang belum jelas dan menunggu jawaban pengguna.
 
-Jangan menambah fitur, peran, kolom, atau aturan bisnis yang tidak ada di README atau `decisions.md`. Jika terasa perlu, tulis usulan di `questions.md`.
+Jangan menambah fitur, peran, kolom, atau aturan bisnis yang tidak ada di README. Jika terasa perlu, catat sebagai usulan di `decisions.md` dengan status `tidak diterapkan`, lalu lanjutkan tanpa fitur itu.
 
 ## 2. Memulai setiap sesi
 
-Lakukan berurutan sebelum menulis kode:
+Lakukan berurutan tanpa menunggu konfirmasi:
 
-1. Baca `AGENTS.md`, `docs/STATUS.md`, `docs/PLAN.md`, dan `docs/questions.md`.
+1. Baca `AGENTS.md`, `docs/STATUS.md`, `docs/PLAN.md`, dan `docs/decisions.md`.
 2. Jalankan `git status` dan `git log --oneline -10`. Bandingkan dengan `STATUS.md`.
-3. Jika ada perubahan yang belum di-commit atau `STATUS.md` tidak sesuai kondisi repo, perbaiki `STATUS.md` lebih dulu dan laporkan ke pengguna. Jangan menimpa pekerjaan yang tidak kamu kenali.
-4. Jalankan gerbang kualitas (bagian 5) pada kondisi sekarang. Jika ada yang gagal, perbaiki itu sebelum tugas baru.
-5. Pilih tugas pertama di `PLAN.md` yang belum selesai dan dependensinya sudah selesai.
-6. Beri tahu pengguna dalam satu kalimat apa yang akan dikerjakan.
+3. Jika `STATUS.md` tidak sesuai kondisi repo, perbaiki `STATUS.md` sesuai kondisi nyata. Jangan menimpa pekerjaan yang tidak dikenali. Jika ada perubahan tidak dikenali, simpan sebagai commit terpisah dengan pesan yang jelas, lalu lanjutkan.
+4. Jalankan gerbang kualitas (bagian 5). Jika ada yang gagal, perbaiki sebelum tugas baru.
+5. Pilih tugas pertama di `PLAN.md` yang belum selesai, tidak berstatus `menunggu`, dan dependensinya sudah selesai.
+6. Kerjakan tugas itu sampai selesai atau sampai terblokir (bagian 8).
 
 ## 3. Aturan kode
 
-- TypeScript strict. Dilarang `any` dan `@ts-ignore`. Jika benar-benar perlu `@ts-expect-error`, tulis alasannya di baris yang sama.
+- TypeScript strict. Dilarang `any` dan `@ts-ignore`. Jika terpaksa memakai `@ts-expect-error`, tulis alasannya di baris yang sama.
 - Nilai uang selalu bilangan bulat Rupiah. Dilarang memakai float untuk uang. Format tampilan hanya di `src/lib`.
 - Tanggal bisnis memakai utilitas WIB di `src/lib`. Dilarang memakai `new Date()` langsung untuk tanggal bisnis. Timestamp disimpan dalam UTC.
 - Perhitungan uang (total, sisa, realisasi, tunggakan) hanya di `src/server/services/`. Komponen klien tidak menghitung uang dan tidak mengakses database.
 - Setiap Server Action dan Route Handler memeriksa sesi, peran, dan kepemilikan data di server. Menyembunyikan tombol di UI bukan pengamanan.
 - Validasi input memakai skema Zod yang sama di klien dan server.
-- Nilai default dari README (jatuh tempo tanggal 10, ambang persetujuan Rp 500.000, denda nonaktif, nomor rekening, nama kelurahan) disimpan sebagai pengaturan di database, dengan nilai awal dari seed atau migrasi. Kode membacanya dari sana. Konstanta di kode hanya untuk nilai yang memang tetap, misalnya prefiks format nomor (`PLG-`, `KW-`, `KLH-`), dan semuanya dikumpulkan di satu modul.
+- Nilai default dari README (jatuh tempo tanggal 10, ambang persetujuan Rp 500.000, denda nonaktif, nomor rekening, nama kelurahan) disimpan sebagai pengaturan di database, dengan nilai awal dari seed atau migrasi. Kode membacanya dari sana. Konstanta di kode hanya untuk nilai yang memang tetap, misalnya prefiks nomor (`PLG-`, `KW-`, `KLH-`), dan semuanya dikumpulkan di satu modul.
 - Dilarang dalam kode yang dikirim:
   - `TODO`, `FIXME`, atau kode yang dikomentari tanpa alasan
   - `throw new Error("not implemented")`, fungsi kosong, atau komponen yang hanya mengembalikan `null` atau data statis
@@ -43,18 +44,18 @@ Lakukan berurutan sebelum menulis kode:
   - Teks placeholder seperti "Lorem", "xxx", atau "[nama]"
   - `console.log` sisa debug
   - Tombol yang tidak melakukan apa-apa
-  - Tes yang di-skip (`it.skip`, `test.todo`) tanpa catatan di `questions.md`
+  - Tes yang di-skip (`it.skip`, `test.todo`)
 - Mock hanya boleh di tes unit. Tes integrasi memakai database sungguhan (branch pengujian Neon), sesuai README bagian 13.
-- Seed data contoh hanya di `scripts/`. Seed harus menolak berjalan jika `VERCEL_ENV` bernilai `production`.
+- Seed data contoh hanya di `scripts/`. Seed wajib menolak berjalan jika `VERCEL_ENV` bernilai `production`.
 
 ## 4. Anti-halusinasi
 
-- Sebelum memakai API library atau fitur framework, periksa versi yang terpasang di `package.json` dan dokumentasinya di `node_modules` atau sumber resmi. Pakai WebFetch atau WebSearch jika perlu. Jangan mengandalkan ingatan untuk API yang bisa berubah, terutama Next.js 16, Better Auth, Drizzle, Neon, dan Vercel.
+- Sebelum memakai API library atau fitur framework, periksa versi yang terpasang di `package.json` dan dokumentasinya di `node_modules` atau sumber resmi. Gunakan WebFetch atau WebSearch jika perlu. Jangan mengandalkan ingatan untuk API yang bisa berubah, terutama Next.js 16, Better Auth, Drizzle, Neon, dan Vercel.
 - Perintah yang ditulis di dokumen hanya yang sudah dijalankan dan berhasil dalam sesi ini.
 - Path, nama fungsi, nama tabel, dan nama variabel yang disebut di dokumen harus ada di repo pada saat itu.
-- Jika konvensi framework berbeda dari nama file di README (misalnya nama file middleware di versi terbaru), ikuti framework, lalu catat di `decisions.md` dengan alasannya.
-- Jangan mengisi placeholder milik pengelola di README (`OWNER/REPO`, nama dan email kontak, lisensi). Catat sebagai pertanyaan.
-- Jangan membuat data, format dokumen, atau templat (misalnya templat impor CSV) tanpa dasar di README. Jika dasarnya kurang, usulkan di `questions.md` dengan default yang masuk akal.
+- Jika konvensi framework berbeda dari README (misalnya nama file middleware di versi terbaru), ikuti framework, lalu catat di `decisions.md`.
+- Placeholder milik pengelola di README (`OWNER/REPO`, nama dan email kontak, lisensi) tidak diisi dengan tebakan. Catat di `STATUS.md` pada bagian `Menunggu data pengelola`, dan biarkan tanpa mengganggu pekerjaan lain.
+- Templat impor CSV dan format dokumen yang tidak ada di README dibuat berdasarkan kolom di README bagian 3.3 dan 3.6. Pilihan kolomnya dicatat di `decisions.md`.
 
 ## 5. Gerbang kualitas
 
@@ -68,7 +69,7 @@ Urutan wajib. Tugas belum selesai jika ada yang gagal:
 6. `pnpm test:integration`, jika tugas menyentuh data atau layanan
 7. `pnpm test:e2e`, pada fase E2E dan setiap perubahan alur kritis
 
-Gerbang 1–5 bisa dijalankan sejak fase 0. Gerbang 6–7 membutuhkan branch Neon pengujian. Jika belum tersedia, tugas yang membutuhkannya berstatus `menunggu` di `STATUS.md`. Tugas itu tidak boleh ditandai selesai, dan tes integrasi tidak boleh diganti mock.
+Gerbang 1–5 dijalankan sejak fase 0. Gerbang 6–7 membutuhkan branch Neon pengujian. Jika belum tersedia, tugas yang bergantung padanya ditandai `menunggu` di `STATUS.md`. Tugas itu tidak ditandai selesai, dan tes integrasi tidak diganti mock.
 
 Setiap perintah di README bagian 11 harus ada di `package.json` dan berjalan sebelum fase 1 dimulai.
 
@@ -99,15 +100,25 @@ Ringkasan dari README bagian 5. Jika implementasi menyimpang, perbaiki implement
 - Nomor dokumen (kuitansi, tagihan, setoran, tiket keluhan) berurutan per tahun tanpa celah. Pendekatan implementasinya dicatat di `decisions.md`.
 - Tanggal pembayaran ditetapkan server dalam WIB, tidak diisi pengguna.
 
-## 8. Hal yang butuh persetujuan pengguna
+## 8. Keputusan dan hambatan
 
-Jangan dikerjakan sendiri. Catat di `questions.md`, lalu tunggu jawaban:
+Agent tidak bertanya dan tidak menunggu. Setiap situasi ditangani dengan cara berikut:
 
-- Mengganti stack atau menambah dependency di luar yang tersebut di README (menambah dependency pendukung yang jelas perlu boleh, dicatat di `decisions.md`).
-- Mengubah skema yang sudah pernah diterapkan ke branch apa pun selain pengembangan.
-- Menghapus data atau file.
-- Mengubah aturan keuangan atau hak akses.
-- Menyentuh lingkungan production (Neon production atau Vercel production). Agent tidak punya akses ini dan tidak boleh mencari jalan memperolehnya.
+**Keputusan yang belum ditentukan** (misalnya rumus denda, kategori kas keluar, pilihan library pendukung, urutan tampilan):
+1. Pilih opsi paling sederhana yang sesuai README.
+2. Catat di `docs/decisions.md` dengan format: tanggal, masalah, pilihan, alasan, dampak.
+3. Lanjutkan.
+
+**Hambatan akses** (misalnya Neon belum terpasang, token Vercel Blob belum ada, secret GitHub belum diisi):
+1. Jangan membuat workaround yang berpura-pura berhasil, seperti mock untuk tes integrasi atau nilai palsu untuk variabel lingkungan.
+2. Tandai tugas `menunggu` di `STATUS.md`, sebutkan akses apa yang dibutuhkan.
+3. Lanjutkan semua tugas lain yang tidak bergantung padanya.
+
+**Batas yang tidak pernah dilanggar:**
+- Tidak menyentuh lingkungan production (Neon production atau Vercel production). Agent tidak mencari jalan memperolehnya.
+- Tidak menghapus data atau file yang belum dibuat agent sendiri dalam sesi ini, kecuali ditulis di `PLAN.md` sebagai bagian tugas yang sudah jelas.
+- Tidak mengubah migrasi yang sudah diterapkan.
+- Tidak menambah fitur di luar README.
 
 ## 9. Urutan fase
 
@@ -139,15 +150,15 @@ Sebelum sesi berakhir, perbarui `docs/STATUS.md` dengan:
 - Commit terakhir dan branch aktif
 - Tugas yang selesai dan tugas yang sedang berjalan
 - Hasil setiap gerbang dengan ringkasan output
-- Blocker, termasuk tugas `menunggu` dan apa yang dibutuhkan
-- Pertanyaan baru yang ditambahkan ke `questions.md`
+- Tugas `menunggu` dan akses yang dibutuhkan
+- Keputusan baru yang ditambahkan ke `decisions.md`
 - Langkah pertama untuk sesi berikutnya
 
-Laporan ke pengguna berisi:
+Laporan akhir berisi:
 
 - Apa yang selesai
 - Bukti gerbang: perintah dan hasilnya
-- Apa yang belum selesai dan alasannya
-- Keputusan yang perlu diambil pengguna
+- Apa yang menunggu akses dan apa yang dibutuhkan
+- Daftar keputusan yang diambil agent, dengan tautan ke `decisions.md`
 
 Jangan menyatakan selesai tanpa bukti gerbang.
