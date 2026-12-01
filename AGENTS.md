@@ -105,16 +105,19 @@ Ringkasan dari README bagian 5. Jika implementasi menyimpang, perbaiki implement
 Agent tidak bertanya dan tidak menunggu. Setiap situasi ditangani dengan cara berikut:
 
 **Keputusan yang belum ditentukan** (misalnya rumus denda, kategori kas keluar, pilihan library pendukung, urutan tampilan):
+
 1. Pilih opsi paling sederhana yang sesuai README.
 2. Catat di `docs/decisions.md` dengan format: tanggal, masalah, pilihan, alasan, dampak.
 3. Lanjutkan.
 
 **Hambatan akses** (misalnya Neon belum terpasang, token Vercel Blob belum ada, secret GitHub belum diisi):
+
 1. Jangan membuat workaround yang berpura-pura berhasil, seperti mock untuk tes integrasi atau nilai palsu untuk variabel lingkungan.
 2. Tandai tugas `menunggu` di `STATUS.md`, sebutkan akses apa yang dibutuhkan.
 3. Lanjutkan semua tugas lain yang tidak bergantung padanya.
 
 **Batas yang tidak pernah dilanggar:**
+
 - Tidak menyentuh lingkungan production (Neon production atau Vercel production). Agent tidak mencari jalan memperolehnya.
 - Tidak menghapus data atau file yang belum dibuat agent sendiri dalam sesi ini, kecuali ditulis di `PLAN.md` sebagai bagian tugas yang sudah jelas.
 - Tidak mengubah migrasi yang sudah diterapkan.

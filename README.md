@@ -169,15 +169,15 @@ Notifikasi hanya ditampilkan di dalam aplikasi, melalui ikon lonceng di pengurus
 
 ### 3.16 Laporan
 
-| Laporan | Isi |
-|---|---|
-| Pendapatan | Realisasi per periode, wilayah, dan kategori |
-| Tunggakan | Daftar dan umur tunggakan per wilayah |
-| Pembayaran | Rekap harian dan bulanan per metode |
-| Pelanggan | Jumlah per wilayah, kategori, dan status |
-| Setoran dan penagihan | Rekap per petugas |
-| Operasional | Realisasi pengangkutan dan kendala |
-| Kegiatan | Jumlah kegiatan, peserta, dan dokumentasi |
+| Laporan               | Isi                                          |
+| --------------------- | -------------------------------------------- |
+| Pendapatan            | Realisasi per periode, wilayah, dan kategori |
+| Tunggakan             | Daftar dan umur tunggakan per wilayah        |
+| Pembayaran            | Rekap harian dan bulanan per metode          |
+| Pelanggan             | Jumlah per wilayah, kategori, dan status     |
+| Setoran dan penagihan | Rekap per petugas                            |
+| Operasional           | Realisasi pengangkutan dan kendala           |
+| Kegiatan              | Jumlah kegiatan, peserta, dan dokumentasi    |
 
 Setiap laporan dapat diekspor ke PDF, XLSX, atau CSV.
 
@@ -193,16 +193,16 @@ Setiap laporan dapat diekspor ke PDF, XLSX, atau CSV.
 
 Sistem memiliki delapan peran. Setiap akun memiliki satu peran.
 
-| Kode | Peran | Tanggung jawab utama |
-|---|---|---|
-| `pelindung` | Pelindung | Membaca seluruh laporan dan realisasi; tidak mengubah data |
-| `ketua` | Ketua | Menyetujui tarif dan pembatalan besar; membuka periode; mengatur pengaturan utama |
-| `sekretaris` | Sekretaris | Data pelanggan, wilayah, kategori, akun pengurus, dan pengumuman |
-| `bendahara` | Bendahara | Pembayaran, verifikasi setoran, kas, tutup buku, dan usulan tarif |
-| `seksi_iuran` | Seksi Iuran | Penagihan, pencatatan pembayaran tunai, dan tunggakan di wilayah tugasnya |
-| `seksi_operasional` | Seksi Operasional | Jadwal, rute, kendaraan, realisasi, dan kendala |
-| `seksi_penyuluhan` | Seksi Penyuluhan dan Kesehatan | Kegiatan, peserta, dokumentasi, dan pengumuman edukasi |
-| `warga` | Warga | Tagihan, riwayat, kuitansi, dan keluhan milik sendiri |
+| Kode                | Peran                          | Tanggung jawab utama                                                              |
+| ------------------- | ------------------------------ | --------------------------------------------------------------------------------- |
+| `pelindung`         | Pelindung                      | Membaca seluruh laporan dan realisasi; tidak mengubah data                        |
+| `ketua`             | Ketua                          | Menyetujui tarif dan pembatalan besar; membuka periode; mengatur pengaturan utama |
+| `sekretaris`        | Sekretaris                     | Data pelanggan, wilayah, kategori, akun pengurus, dan pengumuman                  |
+| `bendahara`         | Bendahara                      | Pembayaran, verifikasi setoran, kas, tutup buku, dan usulan tarif                 |
+| `seksi_iuran`       | Seksi Iuran                    | Penagihan, pencatatan pembayaran tunai, dan tunggakan di wilayah tugasnya         |
+| `seksi_operasional` | Seksi Operasional              | Jadwal, rute, kendaraan, realisasi, dan kendala                                   |
+| `seksi_penyuluhan`  | Seksi Penyuluhan dan Kesehatan | Kegiatan, peserta, dokumentasi, dan pengumuman edukasi                            |
+| `warga`             | Warga                          | Tagihan, riwayat, kuitansi, dan keluhan milik sendiri                             |
 
 Petugas lapangan yang tidak menggunakan aplikasi tidak memerlukan akun. Pencatatan dilakukan oleh Seksi Iuran atau Seksi Operasional.
 
@@ -212,20 +212,20 @@ Seluruh pembatasan ditegakkan di server. Petugas hanya dapat mengakses data di w
 
 ## 5. Aturan Bisnis
 
-| Aturan | Keterangan |
-|---|---|
-| Satu tagihan iuran per pelanggan per periode | Dijamin oleh constraint database |
-| Tarif berversi | Tarif yang sudah dipakai tidak diubah |
-| Jatuh tempo | Default tanggal 10 setiap bulan |
-| Denda | Nonaktif secara default. Jika diaktifkan, denda tercatat terpisah dari pokok dan memiliki batas maksimum |
-| Uang | Disimpan sebagai bilangan bulat Rupiah tanpa desimal |
-| Zona waktu | Tanggal bisnis memakai WIB (Asia/Jakarta). Timestamp disimpan dalam UTC |
-| Nomor dokumen | Berurutan per tahun untuk kuitansi, tagihan, setoran, dan tiket keluhan. Tidak ada nomor yang terlewati |
-| Pembayaran | Tidak dapat diubah. Koreksi dilakukan dengan pembatalan lalu pencatatan baru |
-| Pembatalan pembayaran | Bendahara, dan Ketua jika nominal di atas Rp 500.000 |
-| Tutup buku | Mengunci periode. Hanya Ketua yang dapat membuka kembali |
-| Tunggakan | Sisa tagihan yang sudah melewati jatuh tempo menurut tanggal WIB hari ini |
-| Audit | Setiap perubahan penting tercatat dan tidak dapat dihapus |
+| Aturan                                       | Keterangan                                                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Satu tagihan iuran per pelanggan per periode | Dijamin oleh constraint database                                                                         |
+| Tarif berversi                               | Tarif yang sudah dipakai tidak diubah                                                                    |
+| Jatuh tempo                                  | Default tanggal 10 setiap bulan                                                                          |
+| Denda                                        | Nonaktif secara default. Jika diaktifkan, denda tercatat terpisah dari pokok dan memiliki batas maksimum |
+| Uang                                         | Disimpan sebagai bilangan bulat Rupiah tanpa desimal                                                     |
+| Zona waktu                                   | Tanggal bisnis memakai WIB (Asia/Jakarta). Timestamp disimpan dalam UTC                                  |
+| Nomor dokumen                                | Berurutan per tahun untuk kuitansi, tagihan, setoran, dan tiket keluhan. Tidak ada nomor yang terlewati  |
+| Pembayaran                                   | Tidak dapat diubah. Koreksi dilakukan dengan pembatalan lalu pencatatan baru                             |
+| Pembatalan pembayaran                        | Bendahara, dan Ketua jika nominal di atas Rp 500.000                                                     |
+| Tutup buku                                   | Mengunci periode. Hanya Ketua yang dapat membuka kembali                                                 |
+| Tunggakan                                    | Sisa tagihan yang sudah melewati jatuh tempo menurut tanggal WIB hari ini                                |
+| Audit                                        | Setiap perubahan penting tercatat dan tidak dapat dihapus                                                |
 
 ---
 
@@ -257,26 +257,26 @@ Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dar
 
 ## 7. Tumpukan Teknologi
 
-| Lapisan | Teknologi | Catatan |
-|---|---|---|
-| Framework | Next.js 16 (App Router) | Server Components, Server Actions, dan Route Handlers |
-| Bahasa | TypeScript (strict) | |
-| Runtime | Node.js 22 LTS | |
-| UI | React 19, Tailwind CSS v4, shadcn/ui (Radix UI) | |
-| Formulir | React Hook Form dan Zod | Skema validasi yang sama dipakai di klien dan server |
-| Grafik | Recharts | |
-| Database | Neon Serverless Postgres | Dipasang melalui Vercel Marketplace |
-| Driver | `@neondatabase/serverless` | Satu-satunya driver untuk semua lingkungan |
-| ORM | Drizzle ORM | Skema TypeScript dan migrasi SQL |
-| Autentikasi | Better Auth | Sesi berbasis cookie httpOnly |
-| Penyimpanan berkas | Vercel Blob | Bukti transfer, dokumentasi, dan lampiran keluhan |
-| PDF | `@react-pdf/renderer` | Kuitansi, tagihan, surat peringatan, laporan |
-| Excel dan CSV | ExcelJS, parser CSV | Ekspor laporan dan impor pelanggan |
-| Penjadwalan | Vercel Cron Jobs | Tugas harian |
-| Hosting | Vercel (region `sin1`) | Deployment otomatis dari Git |
-| Pengujian | Vitest, Testing Library, Playwright | Unit, integrasi, komponen, dan end-to-end |
-| Kualitas kode | ESLint, Prettier, TypeScript | |
-| Paket | pnpm 9 | |
+| Lapisan            | Teknologi                                       | Catatan                                               |
+| ------------------ | ----------------------------------------------- | ----------------------------------------------------- |
+| Framework          | Next.js 16 (App Router)                         | Server Components, Server Actions, dan Route Handlers |
+| Bahasa             | TypeScript (strict)                             |                                                       |
+| Runtime            | Node.js 22 LTS                                  |                                                       |
+| UI                 | React 19, Tailwind CSS v4, shadcn/ui (Radix UI) |                                                       |
+| Formulir           | React Hook Form dan Zod                         | Skema validasi yang sama dipakai di klien dan server  |
+| Grafik             | Recharts                                        |                                                       |
+| Database           | Neon Serverless Postgres                        | Dipasang melalui Vercel Marketplace                   |
+| Driver             | `@neondatabase/serverless`                      | Satu-satunya driver untuk semua lingkungan            |
+| ORM                | Drizzle ORM                                     | Skema TypeScript dan migrasi SQL                      |
+| Autentikasi        | Better Auth                                     | Sesi berbasis cookie httpOnly                         |
+| Penyimpanan berkas | Vercel Blob                                     | Bukti transfer, dokumentasi, dan lampiran keluhan     |
+| PDF                | `@react-pdf/renderer`                           | Kuitansi, tagihan, surat peringatan, laporan          |
+| Excel dan CSV      | ExcelJS, parser CSV                             | Ekspor laporan dan impor pelanggan                    |
+| Penjadwalan        | Vercel Cron Jobs                                | Tugas harian                                          |
+| Hosting            | Vercel (region `sin1`)                          | Deployment otomatis dari Git                          |
+| Pengujian          | Vitest, Testing Library, Playwright             | Unit, integrasi, komponen, dan end-to-end             |
+| Kualitas kode      | ESLint, Prettier, TypeScript                    |                                                       |
+| Paket              | pnpm 9                                          |                                                       |
 
 ---
 
@@ -368,17 +368,17 @@ Perintah seed hanya berjalan jika `VERCEL_ENV` tidak bernilai `production`.
 
 Variabel divalidasi di `src/env.ts`. Aplikasi tidak akan berjalan jika variabel wajib tidak valid.
 
-| Nama | Wajib | Sumber | Keterangan |
-|---|---|---|---|
-| `DATABASE_URL` | Ya | Integrasi Neon | URL koneksi pooled untuk runtime |
-| `DATABASE_URL_UNPOOLED` | Ya | Integrasi Neon | URL koneksi langsung untuk migrasi |
-| `BETTER_AUTH_SECRET` | Ya | Manual | Minimal 32 karakter acak |
-| `BETTER_AUTH_URL` | Ya | Manual | URL dasar aplikasi, misalnya `http://localhost:3000` |
-| `APP_URL` | Ya | Manual | URL aplikasi untuk tautan di dokumen |
-| `CRON_SECRET` | Ya | Manual | Minimal 32 karakter acak; memverifikasi permintaan cron |
-| `BLOB_READ_WRITE_TOKEN` | Ya | Lampiran Vercel Blob | Akses penyimpanan berkas |
-| `BOOTSTRAP_ADMIN_EMAIL` | Saat `db:bootstrap` | Manual | Email Super Admin pertama |
-| `BOOTSTRAP_ADMIN_PASSWORD` | Saat `db:bootstrap` | Manual | Kata sandi Super Admin pertama, minimal 12 karakter |
+| Nama                       | Wajib               | Sumber               | Keterangan                                              |
+| -------------------------- | ------------------- | -------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`             | Ya                  | Integrasi Neon       | URL koneksi pooled untuk runtime                        |
+| `DATABASE_URL_UNPOOLED`    | Ya                  | Integrasi Neon       | URL koneksi langsung untuk migrasi                      |
+| `BETTER_AUTH_SECRET`       | Ya                  | Manual               | Minimal 32 karakter acak                                |
+| `BETTER_AUTH_URL`          | Ya                  | Manual               | URL dasar aplikasi, misalnya `http://localhost:3000`    |
+| `APP_URL`                  | Ya                  | Manual               | URL aplikasi untuk tautan di dokumen                    |
+| `CRON_SECRET`              | Ya                  | Manual               | Minimal 32 karakter acak; memverifikasi permintaan cron |
+| `BLOB_READ_WRITE_TOKEN`    | Ya                  | Lampiran Vercel Blob | Akses penyimpanan berkas                                |
+| `BOOTSTRAP_ADMIN_EMAIL`    | Saat `db:bootstrap` | Manual               | Email Super Admin pertama                               |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Saat `db:bootstrap` | Manual               | Kata sandi Super Admin pertama, minimal 12 karakter     |
 
 Variabel `NODE_ENV` dan `VERCEL_ENV` diatur otomatis oleh Vercel.
 
@@ -388,21 +388,21 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 
 ## 11. Perintah
 
-| Perintah | Fungsi |
-|---|---|
-| `pnpm dev` | Server pengembangan |
-| `pnpm build` | Build produksi |
-| `pnpm start` | Menjalankan hasil build |
-| `pnpm lint` | ESLint tanpa peringatan |
-| `pnpm typecheck` | Pemeriksaan tipe |
-| `pnpm format:check` | Memeriksa format Prettier |
-| `pnpm test` | Unit dan komponen |
+| Perintah                | Fungsi                          |
+| ----------------------- | ------------------------------- |
+| `pnpm dev`              | Server pengembangan             |
+| `pnpm build`            | Build produksi                  |
+| `pnpm start`            | Menjalankan hasil build         |
+| `pnpm lint`             | ESLint tanpa peringatan         |
+| `pnpm typecheck`        | Pemeriksaan tipe                |
+| `pnpm format:check`     | Memeriksa format Prettier       |
+| `pnpm test`             | Unit dan komponen               |
 | `pnpm test:integration` | Tes integrasi terhadap database |
-| `pnpm test:e2e` | Skenario end-to-end Playwright |
-| `pnpm db:migrate` | Menerapkan migrasi |
-| `pnpm db:bootstrap` | Membuat Super Admin pertama |
-| `pnpm db:seed` | Data contoh untuk pengembangan |
-| `pnpm db:studio` | Drizzle Studio untuk inspeksi |
+| `pnpm test:e2e`         | Skenario end-to-end Playwright  |
+| `pnpm db:migrate`       | Menerapkan migrasi              |
+| `pnpm db:bootstrap`     | Membuat Super Admin pertama     |
+| `pnpm db:seed`          | Data contoh untuk pengembangan  |
+| `pnpm db:studio`        | Drizzle Studio untuk inspeksi   |
 
 ---
 
@@ -418,13 +418,13 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 
 ## 13. Pengujian dan CI
 
-| Jenis | Alat | Cakupan |
-|---|---|---|
-| Unit | Vitest | Utilitas WIB, Rupiah, validasi, dan rumus laporan |
-| Integrasi | Vitest | Layanan yang menulis data, constraint, dan konkurensi pembayaran |
-| Hak akses | Vitest | Setiap sel matriks hak akses, termasuk penolakan |
-| Komponen | Testing Library | Formulir dan keadaan galat |
-| End-to-end | Playwright | Alur kritis dari pelanggan hingga kuitansi |
+| Jenis      | Alat            | Cakupan                                                          |
+| ---------- | --------------- | ---------------------------------------------------------------- |
+| Unit       | Vitest          | Utilitas WIB, Rupiah, validasi, dan rumus laporan                |
+| Integrasi  | Vitest          | Layanan yang menulis data, constraint, dan konkurensi pembayaran |
+| Hak akses  | Vitest          | Setiap sel matriks hak akses, termasuk penolakan                 |
+| Komponen   | Testing Library | Formulir dan keadaan galat                                       |
+| End-to-end | Playwright      | Alur kritis dari pelanggan hingga kuitansi                       |
 
 Aturan pengujian:
 
@@ -436,12 +436,12 @@ Aturan pengujian:
 
 Workflow di `.github/workflows/ci.yml` berjalan pada setiap pull request dan push ke `main`.
 
-| Job | Isi |
-|---|---|
-| `static` | Lint, typecheck, dan format |
-| `unit` | Unit test pada dua zona waktu |
+| Job           | Isi                                                  |
+| ------------- | ---------------------------------------------------- |
+| `static`      | Lint, typecheck, dan format                          |
+| `unit`        | Unit test pada dua zona waktu                        |
 | `integration` | Migrasi dan tes integrasi pada Neon branch pengujian |
-| `e2e` | Build produksi dan Playwright |
+| `e2e`         | Build produksi dan Playwright                        |
 
 Secret yang dibutuhkan di GitHub: `NEON_TEST_DATABASE_URL` dan `NEON_TEST_DATABASE_URL_UNPOOLED`, yang menunjuk ke branch pengujian Neon.
 
@@ -488,9 +488,9 @@ Atur variabel dari bagian 10 untuk lingkungan Production dan Preview. Gunakan ni
 
 Jadwal dalam UTC. Konversi ke WIB dengan menambah 7 jam.
 
-| Tugas | Jadwal UTC | Waktu WIB | Fungsi |
-|---|---|---|---|
-| `generate-tagihan` | `5 17 * * *` | 00.05 setiap hari | Membuat tagihan pada tanggal 1 WIB. Aman dijalankan ulang. |
+| Tugas              | Jadwal UTC    | Waktu WIB         | Fungsi                                                          |
+| ------------------ | ------------- | ----------------- | --------------------------------------------------------------- |
+| `generate-tagihan` | `5 17 * * *`  | 00.05 setiap hari | Membuat tagihan pada tanggal 1 WIB. Aman dijalankan ulang.      |
 | `tandai-tunggakan` | `15 17 * * *` | 00.15 setiap hari | Memperbarui status tunggakan dan membuat notifikasi jatuh tempo |
 
 Jadwal ini berjalan di paket Vercel Hobby. Setiap route cron memeriksa header `Authorization: Bearer <CRON_SECRET>` dan menolak permintaan lain.
