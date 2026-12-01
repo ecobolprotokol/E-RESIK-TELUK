@@ -16,7 +16,13 @@
 | F1-1 | Tambahkan validasi env, koneksi PostgreSQL lokal, dan Drizzle | 7, 10, 12     | F0-4       | selesai |
 | F1-2 | Tambahkan skema awal, pengaturan, migrasi, dan seed aman      | 3.17, 5, 12   | F1-1       | selesai |
 
-## Fase 2 dan seterusnya
+## Fase 2 - Autentikasi dan Hak Akses
+
+| ID   | Tugas                                             | Bagian README | Dependensi | Status |
+| ---- | ------------------------------------------------- | ------------- | ---------- | ------ |
+| F2-1 | Implementasikan Better Auth, sesi, dan akun lokal | 4, 6, 7, 10   | F1-2       | siap   |
+
+## Fase 3 dan seterusnya
 
 Urutan pelaksanaan mengikuti fase pada [AGENTS.md](../AGENTS.md): autentikasi dan hak akses; data induk; tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
 
