@@ -8,6 +8,7 @@ import {
   customers,
   regions,
 } from "../../src/db/schema";
+import { customerImportHeaders } from "../../src/lib/customer-import-schemas";
 import { createAuthTestUser } from "../support/create-auth-user";
 
 const regionId = randomUUID();
@@ -18,6 +19,10 @@ const customerName = `Browser Customer ${randomUUID()}`;
 const nationalId = "3210123456789012";
 let secretary: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let resident: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
+
+function csvRow(values: string[]): string {
+  return values.map((value) => `"${value.replaceAll('"', '""')}"`).join(",");
+}
 
 test.beforeAll(async () => {
   secretary = await createAuthTestUser({ role: "sekretaris" });
@@ -90,6 +95,57 @@ test("secretary manages customers, status, resident links, and used masters", as
   await expect(
     customerCard.getByText(`Akun warga: ${resident.name} (${resident.email})`),
   ).toBeVisible();
+
+  const templateResponse = await page.request.get("/templates/pelanggan.csv");
+  expect(templateResponse.status()).toBe(200);
+  expect(await templateResponse.text()).toContain(
+    customerImportHeaders.join(","),
+  );
+
+  const importedName = `Browser CSV Customer ${randomUUID()}`;
+  const headers = customerImportHeaders.join(",");
+  const importedRow = csvRow([
+    importedName,
+    "",
+    "081234567890",
+    "Jalan CSV Nomor 9",
+    regionCode,
+    categoryName,
+    "2026-01-20",
+    "aktif",
+    "",
+    "",
+  ]);
+  const invalidCsv = [headers, importedRow.replace(regionCode, "UNKNOWN")].join(
+    "\n",
+  );
+  const csvInput = page.getByLabel("Berkas CSV");
+  await csvInput.setInputFiles({
+    name: "pelanggan.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(invalidCsv),
+  });
+  await page.getByRole("button", { name: "Periksa CSV" }).click();
+  await expect(
+    page.getByText(`Kode wilayah UNKNOWN tidak ditemukan.`),
+  ).toBeVisible();
+  await expect(
+    page.locator("li").filter({ hasText: importedName }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Simpan .* pelanggan/ }),
+  ).toHaveCount(0);
+
+  await csvInput.setInputFiles({
+    name: "pelanggan.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from([headers, importedRow].join("\n")),
+  });
+  await page.getByRole("button", { name: "Periksa CSV" }).click();
+  await expect(page.getByText("1 dari 1 baris valid.")).toBeVisible();
+  await page.getByRole("button", { name: "Simpan 1 pelanggan" }).click();
+  const importedCard = page.locator("li").filter({ hasText: importedName });
+  await expect(importedCard).toBeVisible();
 
   const searchForm = page.getByRole("search");
   await searchForm

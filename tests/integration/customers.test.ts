@@ -4,6 +4,7 @@ import { and, eq, inArray, like } from "drizzle-orm";
 import { PATCH as updateManagedUser } from "../../src/app/api/users/route";
 import { DELETE as deleteCategory } from "../../src/app/api/categories/route";
 import { DELETE as deleteRegion } from "../../src/app/api/regions/route";
+import { POST as importCustomersCsv } from "../../src/app/api/customers/import/route";
 import {
   PATCH as patchCustomer,
   POST as postCustomer,
@@ -18,6 +19,7 @@ import {
 } from "../../src/db/schema";
 import { auth } from "../../src/lib/auth";
 import { getEnvironment } from "../../src/env";
+import { customerImportHeaders } from "../../src/lib/customer-import-schemas";
 import { customerDtoSchema } from "../../src/lib/customer-schemas";
 import { listCustomers } from "../../src/server/services/customers";
 import { createAuthTestUser } from "../support/create-auth-user";
@@ -30,9 +32,11 @@ const signInUrl = new URL(
 const regionCodePrefix = `CT${randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`;
 const regionIds = [randomUUID(), randomUUID()];
 const categoryId = randomUUID();
+const categoryName = `Customer Integration Category ${randomUUID()}`;
 const nationalId = "3210123456789012";
 let secretary: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let resident: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
+let importResident: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let secretaryCookie: string | undefined;
 
 async function signIn(user: {
@@ -84,6 +88,30 @@ function apiRequest(
   });
 }
 
+function customerImportRequest(
+  action: "preview" | "import",
+  csv: string,
+  cookie?: string,
+): Request {
+  const formData = new FormData();
+  formData.set("action", action);
+  formData.set("file", new File([csv], "customers.csv", { type: "text/csv" }));
+  const headers = new Headers({ origin: environment.APP_URL });
+  if (cookie) {
+    headers.set("cookie", cookie);
+  }
+
+  return new Request(new URL("/api/customers/import", environment.APP_URL), {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+}
+
+function csvRow(values: string[]): string {
+  return values.map((value) => `"${value.replaceAll('"', '""')}"`).join(",");
+}
+
 function customerInput(overrides: Record<string, unknown> = {}) {
   return {
     name: "Warga Uji",
@@ -112,10 +140,11 @@ beforeAll(async () => {
   );
   await db.insert(customerCategories).values({
     id: categoryId,
-    name: `Customer Integration Category ${randomUUID()}`,
+    name: categoryName,
   });
   secretary = await createAuthTestUser({ role: "sekretaris" });
   resident = await createAuthTestUser();
+  importResident = await createAuthTestUser();
   secretaryCookie = await signIn(secretary);
 });
 
@@ -126,6 +155,9 @@ afterAll(async () => {
       .where(like(customers.code, `PLG-${regionCodePrefix}%`));
     if (resident) {
       await resident.cleanup();
+    }
+    if (importResident) {
+      await importResident.cleanup();
     }
     if (secretary) {
       await db.delete(authSession).where(eq(authSession.userId, secretary.id));
@@ -332,4 +364,159 @@ it("validates customer data, generates stable codes, searches records, and prote
   expect(customerAudits.every((entry) => entry.actorId === secretaryId)).toBe(
     true,
   );
+});
+
+it("previews CSV without writes and imports all valid rows with audit", async () => {
+  if (!secretaryCookie || !resident || !importResident) {
+    throw new Error("Customer import test accounts were not created");
+  }
+
+  const residentCookie = await signIn(resident);
+  const firstName = `CSV Import ${randomUUID()}`;
+  const secondName = `CSV Import ${randomUUID()}`;
+  const header = customerImportHeaders.join(",");
+  const row = (name: string, regionCode: string, residentEmail = ""): string =>
+    csvRow([
+      name,
+      "",
+      "081234567890",
+      "Jalan Uji, Nomor 8",
+      regionCode,
+      categoryName,
+      "2026-03-01",
+      "aktif",
+      "",
+      residentEmail,
+    ]);
+  const invalidCsv = [
+    header,
+    row(firstName, `${regionCodePrefix}0`),
+    row(secondName, "UNKNOWN"),
+  ].join("\n");
+
+  const unauthorized = await importCustomersCsv(
+    customerImportRequest("preview", invalidCsv),
+  );
+  const forbidden = await importCustomersCsv(
+    customerImportRequest("preview", invalidCsv, residentCookie),
+  );
+  expect(unauthorized.status).toBe(401);
+  expect(forbidden.status).toBe(403);
+
+  const previewResponse = await importCustomersCsv(
+    customerImportRequest("preview", invalidCsv, secretaryCookie),
+  );
+  expect(previewResponse.status).toBe(200);
+  expect(await previewResponse.json()).toMatchObject({
+    preview: {
+      totalRows: 2,
+      validRows: 1,
+      errors: [
+        {
+          row: 3,
+          messages: [`Kode wilayah UNKNOWN tidak ditemukan.`],
+        },
+      ],
+    },
+  });
+
+  const rejectedImport = await importCustomersCsv(
+    customerImportRequest("import", invalidCsv, secretaryCookie),
+  );
+  expect(rejectedImport.status).toBe(422);
+  const missingCustomers = await db
+    .select({ id: customers.id })
+    .from(customers)
+    .where(inArray(customers.name, [firstName, secondName]));
+  expect(missingCustomers).toHaveLength(0);
+
+  const duplicateEmailCsv = [
+    header,
+    row(firstName, `${regionCodePrefix}0`, importResident.email),
+    row(secondName, `${regionCodePrefix}1`, importResident.email),
+  ].join("\n");
+  const duplicateEmailPreview = await importCustomersCsv(
+    customerImportRequest("preview", duplicateEmailCsv, secretaryCookie),
+  );
+  expect(await duplicateEmailPreview.json()).toMatchObject({
+    preview: {
+      totalRows: 2,
+      validRows: 0,
+      errors: [
+        {
+          row: 2,
+          messages: ["Email warga dipakai lebih dari satu baris."],
+        },
+        {
+          row: 3,
+          messages: ["Email warga dipakai lebih dari satu baris."],
+        },
+      ],
+    },
+  });
+  const rejectedDuplicateImport = await importCustomersCsv(
+    customerImportRequest("import", duplicateEmailCsv, secretaryCookie),
+  );
+  expect(rejectedDuplicateImport.status).toBe(422);
+  const duplicateCustomers = await db
+    .select({ id: customers.id })
+    .from(customers)
+    .where(inArray(customers.name, [firstName, secondName]));
+  expect(duplicateCustomers).toHaveLength(0);
+
+  const validCsv = [
+    header,
+    row(firstName, `${regionCodePrefix}0`),
+    row(secondName, `${regionCodePrefix}1`, importResident.email),
+  ].join("\n");
+  const validPreview = await importCustomersCsv(
+    customerImportRequest("preview", validCsv, secretaryCookie),
+  );
+  expect(validPreview.status).toBe(200);
+  expect(await validPreview.json()).toMatchObject({
+    preview: { totalRows: 2, validRows: 2, errors: [] },
+  });
+  const beforeConfirmation = await db
+    .select({ id: customers.id })
+    .from(customers)
+    .where(inArray(customers.name, [firstName, secondName]));
+  expect(beforeConfirmation).toHaveLength(0);
+
+  const importResponse = await importCustomersCsv(
+    customerImportRequest("import", validCsv, secretaryCookie),
+  );
+  expect(importResponse.status).toBe(201);
+  expect(await importResponse.json()).toEqual({ createdCount: 2 });
+  const importedCustomers = await db
+    .select({
+      id: customers.id,
+      code: customers.code,
+      residentUserId: customers.residentUserId,
+    })
+    .from(customers)
+    .where(inArray(customers.name, [firstName, secondName]));
+  expect(importedCustomers).toHaveLength(2);
+  expect(importedCustomers.map(({ code }) => code)).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^PLG-${regionCodePrefix}0-[0-9]{6}$`)),
+      expect.stringMatching(new RegExp(`^PLG-${regionCodePrefix}1-[0-9]{6}$`)),
+    ]),
+  );
+  expect(
+    importedCustomers.find(({ residentUserId }) => residentUserId !== null)
+      ?.residentUserId,
+  ).toBe(importResident.id);
+  const importAudits = await db
+    .select({ id: auditLogs.id })
+    .from(auditLogs)
+    .where(
+      and(
+        eq(auditLogs.entityType, "customer"),
+        inArray(
+          auditLogs.entityId,
+          importedCustomers.map(({ id }) => id),
+        ),
+      ),
+    );
+  expect(importAudits).toHaveLength(2);
 });

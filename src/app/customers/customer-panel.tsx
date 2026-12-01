@@ -1,7 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import {
+  customerImportPreviewSchema,
+  customerImportResultSchema,
+  type CustomerImportPreview,
+} from "@/lib/customer-import-schemas";
 import {
   customerStatusLabels,
   customerStatuses,
@@ -57,6 +62,30 @@ export function CustomerPanel({
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pendingAction, setPendingAction] = useState("");
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importPreview, setImportPreview] =
+    useState<CustomerImportPreview | null>(null);
+  const importFormRef = useRef<HTMLFormElement>(null);
+
+  async function readImportPreview(
+    response: Response,
+  ): Promise<CustomerImportPreview | null> {
+    try {
+      const body: unknown = await response.clone().json();
+      if (typeof body !== "object" || body === null || !("preview" in body)) {
+        return null;
+      }
+
+      const preview = customerImportPreviewSchema.safeParse(body.preview);
+      return preview.success ? preview.data : null;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return null;
+      }
+
+      throw error;
+    }
+  }
 
   async function sendMutation(
     method: "POST" | "PATCH",
@@ -94,6 +123,75 @@ export function CustomerPanel({
     setPendingAction("");
     router.refresh();
     return true;
+  }
+
+  async function sendImport(action: "preview" | "import", file: File) {
+    setPendingAction(`import-${action}`);
+    setMessage("");
+
+    const formData = new FormData();
+    formData.set("action", action);
+    formData.set("file", file);
+
+    let response: Response;
+    try {
+      response = await fetch("/api/customers/import", {
+        method: "POST",
+        body: formData,
+      });
+    } catch (error) {
+      if (error instanceof TypeError) {
+        setMessage("Tidak dapat menghubungi server.");
+        setPendingAction("");
+        return;
+      }
+
+      throw error;
+    }
+
+    if (action === "preview") {
+      const preview = await readImportPreview(response);
+      if (!response.ok || !preview) {
+        setImportPreview(preview);
+        setMessage(
+          preview
+            ? await getResponseFailureMessage(response)
+            : "Respons pratinjau CSV tidak valid.",
+        );
+        setPendingAction("");
+        return;
+      }
+
+      setImportPreview(preview);
+      setMessage(
+        preview.errors.length === 0
+          ? "CSV valid. Periksa jumlah baris sebelum menyimpan."
+          : "CSV memiliki kesalahan yang harus diperbaiki sebelum disimpan.",
+      );
+      setPendingAction("");
+      return;
+    }
+
+    if (!response.ok) {
+      setImportPreview(await readImportPreview(response));
+      setMessage(await getResponseFailureMessage(response));
+      setPendingAction("");
+      return;
+    }
+
+    const result = customerImportResultSchema.safeParse(await response.json());
+    if (!result.success) {
+      setMessage("Respons hasil impor CSV tidak valid.");
+      setPendingAction("");
+      return;
+    }
+
+    setImportFile(null);
+    setImportPreview(null);
+    importFormRef.current?.reset();
+    setMessage(`${result.data.createdCount} pelanggan berhasil diimpor.`);
+    setPendingAction("");
+    router.refresh();
   }
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
@@ -311,6 +409,110 @@ export function CustomerPanel({
             Tambah pelanggan
           </button>
         </form>
+      </section>
+      <section
+        aria-label="Impor pelanggan CSV"
+        className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"
+      >
+        <div>
+          <h2 className="text-xl font-semibold text-slate-950">
+            Impor pelanggan dari CSV
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Semua baris harus valid. Kesalahan ditampilkan sebelum data
+            disimpan.
+          </p>
+        </div>
+        <a
+          className="inline-block text-sm font-medium text-teal-800 underline"
+          download
+          href="/templates/pelanggan.csv"
+        >
+          Unduh templat CSV
+        </a>
+        <p className="text-sm text-slate-600">
+          Wilayah dicocokkan dengan kode wilayah, kategori dengan nama kategori,
+          dan akun warga opsional dengan email. Tanggal memakai format
+          YYYY-MM-DD.
+        </p>
+        <form
+          ref={importFormRef}
+          aria-label="Validasi impor pelanggan"
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (importFile) {
+              void sendImport("preview", importFile);
+            } else {
+              setMessage("Pilih berkas CSV terlebih dahulu.");
+            }
+          }}
+        >
+          <label
+            className="block space-y-1 text-sm font-medium text-slate-700"
+            htmlFor="customer-csv-file"
+          >
+            Berkas CSV
+            <input
+              accept=".csv,text/csv"
+              className="block w-full rounded-md border border-slate-300 px-3 py-2 text-slate-950"
+              id="customer-csv-file"
+              name="file"
+              onChange={(event) => {
+                setImportFile(event.target.files?.[0] ?? null);
+                setImportPreview(null);
+                setMessage("");
+              }}
+              required
+              type="file"
+            />
+          </label>
+          <button
+            className="rounded-md bg-teal-800 px-4 py-2 font-medium text-white disabled:opacity-60"
+            disabled={!importFile || pendingAction !== ""}
+            type="submit"
+          >
+            {pendingAction === "import-preview"
+              ? "Memeriksa CSV..."
+              : "Periksa CSV"}
+          </button>
+        </form>
+        {importPreview ? (
+          <div
+            aria-label="Pratinjau impor pelanggan"
+            className="space-y-3 rounded-lg border border-slate-200 p-4"
+            role="region"
+          >
+            <p className="text-sm text-slate-700">
+              {importPreview.validRows} dari {importPreview.totalRows} baris
+              valid.
+            </p>
+            {importPreview.errors.length > 0 ? (
+              <ul className="list-inside list-disc space-y-1 text-sm text-red-700">
+                {importPreview.errors.map((error, index) => (
+                  <li key={`${error.row ?? "file"}-${index}`}>
+                    {error.row === null ? "Berkas CSV" : `Baris ${error.row}`}:{" "}
+                    {error.messages.join(" ")}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {importPreview.errors.length === 0 &&
+            importPreview.validRows > 0 &&
+            importFile ? (
+              <button
+                className="rounded-md border border-teal-800 px-4 py-2 font-medium text-teal-900 disabled:opacity-60"
+                disabled={pendingAction !== ""}
+                onClick={() => void sendImport("import", importFile)}
+                type="button"
+              >
+                {pendingAction === "import-import"
+                  ? "Menyimpan..."
+                  : `Simpan ${importPreview.validRows} pelanggan`}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </section>
       <section className="space-y-5">
         <h2 className="text-xl font-semibold text-slate-950">

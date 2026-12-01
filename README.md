@@ -268,7 +268,7 @@ Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dar
 | Autentikasi        | Better Auth                                     | Sesi berbasis cookie httpOnly                         |
 | Penyimpanan berkas | Penyimpanan lokal                               | Bukti transfer, dokumentasi, dan lampiran keluhan     |
 | PDF                | `@react-pdf/renderer`                           | Kuitansi, tagihan, surat peringatan, laporan          |
-| Excel dan CSV      | ExcelJS, parser CSV                             | Ekspor laporan dan impor pelanggan                    |
+| Excel dan CSV      | ExcelJS, `csv-parse`                            | Ekspor laporan dan impor pelanggan                    |
 | Penjadwalan        | Route dan pemanggil lokal                       | Tugas harian dapat diuji lokal                        |
 | Hosting            | Next.js lokal                                   | Hosting terkelola bukan bagian kriteria               |
 | Pengujian          | Vitest, Testing Library, Playwright             | Unit, integrasi, komponen, dan end-to-end             |

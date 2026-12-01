@@ -18,7 +18,7 @@ const customerDataShape = {
   residentUserId: z.uuid().nullable(),
 };
 
-function validateServiceDates(
+export function validateServiceDates(
   input: {
     serviceStartDate: string;
     status: (typeof customerStatuses)[number];
