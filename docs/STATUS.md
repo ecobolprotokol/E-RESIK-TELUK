@@ -1,36 +1,35 @@
 # STATUS
 
-- Terakhir diperbarui: 2026-12-01 17:19 WIB
-- Commit implementasi terakhir: `efa71e6` - tarif berversi dan alur persetujuan (README 3.4)
+- Terakhir diperbarui: 2026-12-01 17:51 WIB
+- Commit implementasi terakhir: `c0e6bfc` - penerbitan dan cetak tagihan (README 3.5)
 - Branch: `main`
-- Fase aktif: 4 - Tarif
-- Tugas selesai: F2-1 - Better Auth, sesi, dan akun lokal; F2-2 - hak akses server dan pengelolaan akun; F3-1 - wilayah dan kategori; F3-2 - data pelanggan dan perlindungan master; F3-3 - templat CSV dan impor pelanggan; F4-1 - tarif berversi, usulan Bendahara, keputusan Ketua, audit, dan notifikasi transaksional
+- Fase aktif: 5 - Tagihan (selesai)
+- Tugas selesai: F2-1 - Better Auth, sesi, dan akun lokal; F2-2 - hak akses server dan pengelolaan akun; F3-1 - wilayah dan kategori; F3-2 - data pelanggan dan perlindungan master; F3-3 - templat CSV dan impor pelanggan; F4-1 - tarif berversi dan persetujuan; F5-1 - skema dan generator idempotent; F5-2 - pratinjau dan penerbitan manual; F5-3 - PDF dan jadwal otomatis; F5-4 - verifikasi lokal F5
 - Tugas berjalan: tidak ada
-- Tugas siap berikutnya: rencanakan implementasi F5 - tagihan, sesuai README 3.5
+- Tugas siap berikutnya: F6 - pembayaran, sesuai README 3.6
 
-## Gerbang kualitas F4-1
+## Gerbang kualitas F5
 
-| Gerbang                 | Hasil                     | Catatan                                                                               |
-| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| `pnpm format:check`     | Lulus                     | Seluruh berkas yang didukung Prettier terformat                                       |
-| `pnpm lint`             | Lulus                     | ESLint tanpa peringatan                                                               |
-| `pnpm typecheck`        | Lulus                     | TypeScript strict                                                                     |
-| `pnpm test`             | Lulus                     | 212 tes unit lulus                                                                    |
-| `pnpm build`            | Lulus                     | Build produksi Next.js 16.4.6 berhasil; route `/tariffs` dan `/api/tariffs` terdaftar |
-| `pnpm test:integration` | Lulus                     | 20 tes pada PostgreSQL lokal; migrasi 0004 diterapkan, termasuk trigger imutabilitas  |
-| `pnpm test:e2e`         | Lulus pada satu run penuh | 6 alur browser; alur tarif akhir juga lulus terpisah 1/1                              |
+| Gerbang                 | Hasil        | Catatan                                                                                                                                                                                                     |
+| ----------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`     | Lulus        | Seluruh berkas terformat                                                                                                                                                                                    |
+| `pnpm lint`             | Lulus        | ESLint tanpa peringatan                                                                                                                                                                                     |
+| `pnpm typecheck`        | Lulus        | TypeScript strict                                                                                                                                                                                           |
+| `pnpm test`             | Lulus        | 223 tes unit pada 7 berkas                                                                                                                                                                                  |
+| `pnpm build`            | Lulus        | Build produksi Next.js 16.4.6; route tagihan, PDF, pembatalan, dan cron terdaftar                                                                                                                           |
+| `pnpm test:integration` | Lulus        | 24 tes pada 7 berkas menggunakan PostgreSQL lokal; migrasi 0005 diterapkan                                                                                                                                  |
+| E2E tagihan             | Lulus        | `pnpm exec playwright test tests/e2e/bills.spec.ts`: 1 alur pratinjau, penerbitan, daftar, dan PDF lulus                                                                                                    |
+| E2E penuh               | Belum stabil | Dua percobaan suite penuh sebelumnya gagal pada `customers.spec.ts`, lalu server menolak koneksi untuk beberapa tes berikutnya. Tes pelanggan pernah lulus terpisah. Ulangi suite penuh saat regresi akhir. |
 
-Build dan E2E dijalankan pada salinan sementara dengan dependensi lokal; E2E memakai port 3001 agar tidak mengganggu server pengembangan aktif. PostgreSQL 16 dijalankan sebagai container sementara khusus pengujian dan sudah dihentikan.
-
-Rerun penuh E2E setelahnya tidak stabil: beberapa kali gagal pada navigasi/pembaruan UI di tes pelanggan atau data master yang sudah ada, dan sebagian tes berikutnya mendapat koneksi ditolak dari server sementara. Tes pelanggan lulus terpisah 1/1 dan alur tarif versi final lulus terpisah 1/1; ulangi suite penuh sebelum rilis.
+Build dijalankan dengan konfigurasi PostgreSQL dan autentikasi lokal. Percobaan E2E dari workspace utama tidak dijalankan ulang karena ada server Next.js aktif di port 3000; server tersebut tidak dihentikan. E2E tagihan terakhir lulus pada workspace terisolasi.
 
 ## Verifikasi tambahan
 
+- `pnpm task:generate-bills` berhasil memanggil route lokal setelah `/sign-in` merespons HTTP 200; respons generator periode `2026-12` menyatakan 0 tagihan baru dan tanpa pelanggan bertarif hilang.
 - `pnpm db:generate` memastikan skema Drizzle sesuai migrasi; tidak ada perubahan skema tambahan.
-- Migrasi baru `0004_boring_human_fly.sql` menambahkan tabel tarif dan notifikasi; migrasi lama tidak diubah.
-- Tes integrasi membuktikan penolakan akses, duplikasi versi aktif, pencatatan audit/notifikasi, alasan keputusan wajib, penggantian tarif yang ditolak, serta penolakan UPDATE/DELETE pada riwayat tarif oleh database.
-- Tarif khusus wilayah dan tarif umum dapat memiliki tanggal berlaku yang sama. Prioritas tarifnya untuk pemilihan saat generate tagihan belum ditentukan; keputusan harus dicatat sebelum F5 mengimplementasikan pemilihan tarif.
-- Integrasi Neon/Vercel dan deployment bukan kriteria penerimaan. Seluruh pengujian F4-1 memakai infrastruktur lokal.
+- Migrasi baru `0005_black_falcon.sql` menambahkan tabel dan constraint tagihan; migrasi lama tidak diubah.
+- Tes integrasi menggunakan PostgreSQL sungguhan dan mencakup pemilihan tarif, idempotensi, nomor dokumen, hak akses, pembatalan, audit/notifikasi, serta dokumen PDF.
+- Migrasi dan pengujian memakai database lokal. Neon/Vercel dan deployment bukan kriteria penerimaan.
 
 ## Menunggu data pengelola
 
@@ -40,14 +39,16 @@ Rerun penuh E2E setelahnya tidak stabil: beberapa kali gagal pada navigasi/pemba
 
 ## Blocker
 
-Tidak ada blocker untuk F4-1. Pengujian menggunakan PostgreSQL lokal sungguhan; Neon/Vercel dan deployment tetap di luar kriteria penerimaan.
+Tidak ada blocker untuk F5. Ketidakstabilan suite E2E penuh dicatat untuk ditangani pada fase regresi lokal akhir; integrasi Neon/Vercel dan deployment tetap di luar lingkup.
 
 ## Langkah berikutnya
 
-Rencanakan dan mulai F5 - tagihan (README 3.5), termasuk aturan pemilihan tarif berlaku sebelum generate tagihan; tetap verifikasi dengan PostgreSQL lokal dan tanpa integrasi Neon/Vercel atau deployment.
+Mulai F6 - pembayaran (README 3.6): pencatatan metode pembayaran, alokasi FIFO, pembayaran sebagian, kredit pelanggan, kuitansi berurutan, bukti transfer, dan pembatalan dengan persetujuan. Verifikasi tetap menggunakan PostgreSQL dan browser secara lokal.
 
-## Keputusan sesi ini
+## Keputusan F5
 
-- F4-1 selesai: tarif per kategori/wilayah, tanggal berlaku, dasar hukum, alur usulan Bendahara, keputusan Ketua dengan alasan, audit, dan notifikasi transaksional. Rincian versi serta prioritas tarif yang belum ditetapkan README dicatat di [decisions.md](./decisions.md).
-- Verifikasi dan pengujian dilakukan lokal; integrasi Neon/Vercel dan deployment bukan kriteria penerimaan fase mana pun. Lihat [decisions.md](./decisions.md).
-- F3-3 selesai: templat resmi, pratinjau validasi per baris, dan impor atomik pelanggan. Keputusan tercatat di [decisions.md](./decisions.md).
+- Tarif terdekat dalam hierarki mengalahkan tarif induk dan tarif umum; tarif yang berlaku pada hari pertama bulan dipakai penuh untuk periode itu.
+- Pelanggan yang masa layanannya beririsan dengan bulan ditagih satu tarif penuh; jatuh tempo dibatasi ke hari terakhir bulan.
+- Nomor tagihan memakai format `TAG-YYYY-NNNNNN` dengan pencacah transaksional agar rollback tidak meninggalkan celah.
+- Tagihan menyimpan snapshot pelanggan dan tarif, serta menjaga pokok tetap utuh setelah diterbitkan.
+- Rincian pilihan dan dampaknya dicatat di [decisions.md](./decisions.md).
