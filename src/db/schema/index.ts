@@ -1,4 +1,5 @@
 export { auditLogs } from "./audit-logs";
+export { customerCategories } from "./categories";
 export {
   applicationRoleEnum,
   authAccount,
@@ -6,4 +7,5 @@ export {
   authUser,
   authVerification,
 } from "./auth";
+export { regionLevelEnum, regions } from "./regions";
 export { appSettings } from "./settings";

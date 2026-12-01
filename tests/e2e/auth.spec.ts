@@ -1,31 +1,32 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { closeDatabase, db } from "../../src/db";
-import { authSession, authUser } from "../../src/db/schema";
+import { db } from "../../src/db";
+import { authSession, authUser, regions } from "../../src/db/schema";
 import { createAuthTestUser } from "../support/create-auth-user";
 
 let testUser: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let secretary: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let managedUserId: string | undefined;
+let regionId: string | undefined;
 
 test.beforeAll(async () => {
   testUser = await createAuthTestUser();
 });
 
 test.afterAll(async () => {
-  try {
-    if (managedUserId) {
-      await db.delete(authUser).where(eq(authUser.id, managedUserId));
-    }
-    if (secretary) {
-      await db.delete(authSession).where(eq(authSession.userId, secretary.id));
-    }
-    if (testUser) {
-      await testUser.cleanup();
-    }
-  } finally {
-    await closeDatabase();
+  if (managedUserId) {
+    await db.delete(authUser).where(eq(authUser.id, managedUserId));
+  }
+  if (regionId) {
+    await db.delete(authUser).where(eq(authUser.regionId, regionId));
+    await db.delete(regions).where(eq(regions.id, regionId));
+  }
+  if (secretary) {
+    await db.delete(authSession).where(eq(authSession.userId, secretary.id));
+  }
+  if (testUser) {
+    await testUser.cleanup();
   }
 });
 
@@ -48,6 +49,8 @@ test("user can sign in and end the local session", async ({ page }) => {
 
   await page.goto("/users");
   await expect(page).toHaveURL("/");
+  await page.goto("/master-data");
+  await expect(page).toHaveURL("/");
 
   await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page).toHaveURL("/sign-in");
@@ -59,6 +62,14 @@ test("secretary can create and deactivate a region-scoped account", async ({
 }) => {
   secretary = await createAuthTestUser({ role: "sekretaris" });
   const managedEmail = `managed-${randomUUID()}@example.test`;
+  regionId = randomUUID();
+  await db.insert(regions).values({
+    id: regionId,
+    code: `E2E${randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`,
+    name: "Browser Test Region",
+    level: "rw",
+    parentId: null,
+  });
 
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(secretary.email);
@@ -78,7 +89,7 @@ test("secretary can create and deactivate a region-scoped account", async ({
     .getByLabel("Kata sandi awal")
     .fill("Test-Managed-Account-Password");
   await createForm.getByLabel("Peran").selectOption("seksi_iuran");
-  await createForm.getByLabel("ID wilayah").fill("region-e2e");
+  await createForm.getByLabel("Wilayah").selectOption(regionId);
   await page.getByRole("button", { name: "Buat akun" }).click();
 
   const managedUser = page.locator("article").filter({ hasText: managedEmail });

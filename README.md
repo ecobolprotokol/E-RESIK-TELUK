@@ -58,8 +58,8 @@ Menampilkan ringkasan retribusi: jumlah pelanggan aktif, tagihan periode berjala
 
 ### 3.2 Wilayah dan Kategori
 
-- **Wilayah** disusun berjenjang: RW, RT, atau blok.
-- **Kategori pelanggan** menentukan tarif, misalnya rumah tangga, warung, usaha, atau fasilitas umum.
+- **Wilayah** disusun berjenjang: RW, RT, atau blok. Setiap wilayah memiliki kode unik yang tidak berubah setelah dibuat.
+- **Kategori pelanggan** menentukan tarif, misalnya rumah tangga, warung, usaha, atau fasilitas umum. Nama kategori harus unik.
 - Wilayah dan kategori yang masih dipakai pelanggan aktif tidak dapat dihapus.
 
 ### 3.3 Warga dan Pelanggan

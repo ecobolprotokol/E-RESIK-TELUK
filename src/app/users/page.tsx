@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SignOutButton } from "@/app/sign-out-button";
 import { canAccess, toAccessActor } from "@/lib/access-control";
 import { getCurrentSession } from "@/lib/auth-session";
+import { listRegions } from "@/server/services/master-data";
 import { listManagedUsers } from "@/server/services/user-management";
 import { UserManagementPanel } from "./user-management-panel";
 
@@ -19,7 +20,10 @@ export default async function UsersPage() {
     redirect("/");
   }
 
-  const users = await listManagedUsers(actor);
+  const [users, regions] = await Promise.all([
+    listManagedUsers(actor),
+    listRegions(actor),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-8 px-6 py-10">
@@ -38,7 +42,7 @@ export default async function UsersPage() {
         </div>
         <SignOutButton />
       </header>
-      <UserManagementPanel users={users} />
+      <UserManagementPanel regions={regions} users={users} />
     </main>
   );
 }

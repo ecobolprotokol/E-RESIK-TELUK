@@ -20,12 +20,14 @@ export default async function Home() {
               Masuk sebagai {session.user.name}
             </p>
             {session.user.role === "sekretaris" ? (
-              <Link
-                className="mt-4 inline-block text-teal-800 underline"
-                href="/users"
-              >
-                Pengelolaan akun
-              </Link>
+              <nav className="mt-4 flex justify-center gap-4">
+                <Link className="text-teal-800 underline" href="/users">
+                  Pengelolaan akun
+                </Link>
+                <Link className="text-teal-800 underline" href="/master-data">
+                  Wilayah dan kategori
+                </Link>
+              </nav>
             ) : null}
             <SignOutButton />
           </>

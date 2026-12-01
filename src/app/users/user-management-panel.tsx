@@ -2,7 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { regionLevelLabels } from "@/lib/region-levels";
 import { applicationRoleLabels, applicationRoles } from "@/lib/roles";
+import type { RegionDto } from "@/lib/master-data-schemas";
+import { getResponseFailureMessage } from "@/lib/response-message";
 import {
   createManagedUserSchema,
   updateManagedUserSchema,
@@ -11,32 +14,21 @@ import {
 } from "@/lib/user-management-schemas";
 
 interface UserManagementPanelProps {
+  regions: RegionDto[];
   users: ManagedUserDto[];
 }
 
-async function getFailureMessage(response: Response): Promise<string> {
-  try {
-    const body: unknown = await response.json();
-    if (
-      typeof body === "object" &&
-      body !== null &&
-      "message" in body &&
-      typeof body.message === "string"
-    ) {
-      return body.message;
-    }
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      return "Respons server tidak valid.";
-    }
-
-    throw error;
-  }
-
-  return "Permintaan tidak dapat diproses.";
+function formatRegion(region: RegionDto, regions: RegionDto[]): string {
+  const parent = regions.find((candidate) => candidate.id === region.parentId);
+  return `${regionLevelLabels[region.level]} ${region.name} (${region.code})${
+    parent ? ` · ${parent.name}` : ""
+  }`;
 }
 
-export function UserManagementPanel({ users }: UserManagementPanelProps) {
+export function UserManagementPanel({
+  regions,
+  users,
+}: UserManagementPanelProps) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pendingAction, setPendingAction] = useState("");
@@ -63,7 +55,7 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
     }
 
     if (!response.ok) {
-      setMessage(await getFailureMessage(response));
+      setMessage(await getResponseFailureMessage(response));
       setPendingAction("");
       return;
     }
@@ -84,7 +76,7 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
       email: formData.get("email"),
       password: formData.get("password"),
       role: formData.get("role"),
-      regionId: formData.get("regionId"),
+      regionId: formData.get("regionId") || null,
     });
 
     if (!parsedInput.success) {
@@ -114,7 +106,7 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
     }
 
     if (!response.ok) {
-      setMessage(await getFailureMessage(response));
+      setMessage(await getResponseFailureMessage(response));
       setPendingAction("");
       return;
     }
@@ -184,12 +176,19 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
             </select>
           </label>
           <label className="space-y-1 text-sm font-medium text-slate-700 sm:col-span-2">
-            ID wilayah
-            <input
+            Wilayah
+            <select
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-950"
-              maxLength={128}
+              defaultValue=""
               name="regionId"
-            />
+            >
+              <option value="">Tanpa wilayah</option>
+              {regions.map((region) => (
+                <option key={region.id} value={region.id}>
+                  {formatRegion(region, regions)}
+                </option>
+              ))}
+            </select>
             <span className="block font-normal text-slate-500">
               Wajib untuk akun Seksi Iuran, Operasional, dan Penyuluhan.
             </span>
@@ -246,7 +245,7 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
                   const parsedInput = updateManagedUserSchema.safeParse({
                     userId: user.id,
                     role: formData.get("role"),
-                    regionId: formData.get("regionId"),
+                    regionId: formData.get("regionId") || null,
                   });
 
                   if (!parsedInput.success) {
@@ -275,13 +274,25 @@ export function UserManagementPanel({ users }: UserManagementPanelProps) {
                   </select>
                 </label>
                 <label className="space-y-1 text-sm font-medium text-slate-700">
-                  ID wilayah
-                  <input
+                  Wilayah
+                  <select
                     className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-950"
                     defaultValue={user.regionId ?? ""}
-                    maxLength={128}
                     name="regionId"
-                  />
+                  >
+                    <option value="">Tanpa wilayah</option>
+                    {user.regionId &&
+                    !regions.some((region) => region.id === user.regionId) ? (
+                      <option value={user.regionId}>
+                        Wilayah belum terdaftar
+                      </option>
+                    ) : null}
+                    {regions.map((region) => (
+                      <option key={region.id} value={region.id}>
+                        {formatRegion(region, regions)}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <button
                   className="self-end rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 disabled:opacity-60"

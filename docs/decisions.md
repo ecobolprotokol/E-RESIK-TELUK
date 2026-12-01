@@ -69,3 +69,10 @@
 - Pilihan: Tolak perubahan peran pada akun milik aktor yang sedang masuk.
 - Alasan: Mencegah pengguna menaikkan hak aksesnya sendiri melalui pengelolaan akun.
 - Dampak: Perubahan peran akun Sekretaris harus dilakukan oleh Sekretaris lain; penolakan diuji pada integrasi dengan PostgreSQL lokal.
+
+## 2026-12-01 - Struktur wilayah dan kategori
+
+- Masalah: README menetapkan wilayah berjenjang RW, RT, atau blok, tetapi belum menetapkan bentuk relasi, kode wilayah, atau kolom kategori.
+- Pilihan: Simpan wilayah sebagai hierarki RW → RT → blok dengan kode unik yang dimasukkan Sekretaris dan dinormalisasi menjadi huruf kapital alfanumerik; simpan kategori sebagai nama unik tanpa atribut tambahan.
+- Alasan: Hierarki mendukung penugasan wilayah dan kode stabil yang diperlukan pada kode pelanggan, tanpa menambahkan aturan tarif ke data kategori.
+- Dampak: Perubahan tipe hierarki tidak disediakan; wilayah induk yang masih memiliki anak dan wilayah yang ditugaskan ke akun tidak dapat dihapus. Foreign key wilayah akun ditambahkan `NOT VALID` agar ID teks lama tetap tersimpan; penetapan baru divalidasi server. Relasi pelanggan aktif dilindungi bersama skema pelanggan pada F3-2, ketika tabel pelanggan tersedia.

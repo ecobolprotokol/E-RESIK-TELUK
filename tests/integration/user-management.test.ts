@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { PATCH, POST } from "../../src/app/api/users/route";
 import { closeDatabase, db } from "../../src/db";
 import { auth } from "../../src/lib/auth";
 import { getEnvironment } from "../../src/env";
-import { auditLogs, authSession, authUser } from "../../src/db/schema";
+import { auditLogs, authSession, authUser, regions } from "../../src/db/schema";
 import { managedUserSchema } from "../../src/lib/user-management-schemas";
 import { createAuthTestUser } from "../support/create-auth-user";
 
@@ -16,6 +16,8 @@ const signInUrl = new URL(
 );
 const targetEmail = `managed-${randomUUID()}@example.test`;
 const targetPassword = "Test-Managed-Account-Password";
+const regionIds: [string, string] = [randomUUID(), randomUUID()];
+const regionCodePrefix = `IT${randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`;
 let secretary: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let resident: Awaited<ReturnType<typeof createAuthTestUser>> | undefined;
 let secretaryCookie: string | undefined;
@@ -70,6 +72,15 @@ function managementRequest(
 }
 
 beforeAll(async () => {
+  await db.insert(regions).values(
+    regionIds.map((id, index) => ({
+      id,
+      code: `${regionCodePrefix}${index}`,
+      name: `Integration Region ${index}`,
+      level: "rw" as const,
+      parentId: null,
+    })),
+  );
   secretary = await createAuthTestUser({ role: "sekretaris" });
   resident = await createAuthTestUser();
   secretaryCookie = await signIn(secretary);
@@ -86,6 +97,7 @@ afterAll(async () => {
     if (secretary) {
       await db.delete(authSession).where(eq(authSession.userId, secretary.id));
     }
+    await db.delete(regions).where(inArray(regions.id, regionIds));
   } finally {
     await closeDatabase();
   }
@@ -140,6 +152,17 @@ it("denies anonymous, non-secretary, and cross-origin account mutations", async 
       secretaryCookie,
     ),
   );
+  const nonexistentRegionResponse = await POST(
+    managementRequest(
+      "POST",
+      {
+        ...body,
+        role: "seksi_operasional",
+        regionId: randomUUID(),
+      },
+      secretaryCookie,
+    ),
+  );
 
   expect(anonymousResponse.status).toBe(401);
   expect(residentResponse.status).toBe(403);
@@ -147,6 +170,7 @@ it("denies anonymous, non-secretary, and cross-origin account mutations", async 
   expect(residentUpdateResponse.status).toBe(403);
   expect(crossOriginResponse.status).toBe(403);
   expect(missingRegionResponse.status).toBe(400);
+  expect(nonexistentRegionResponse.status).toBe(400);
 
   const unchangedSecretary = await db
     .select({ role: authUser.role })
@@ -173,7 +197,7 @@ it("creates region-scoped staff accounts and records the acting secretary", asyn
         email: targetEmail,
         password: targetPassword,
         role: "seksi_iuran",
-        regionId: "region-1",
+        regionId: regionIds[0],
       },
       secretaryCookie,
     ),
@@ -185,7 +209,7 @@ it("creates region-scoped staff accounts and records the acting secretary", asyn
   expect(user).toMatchObject({
     email: targetEmail,
     role: "seksi_iuran",
-    regionId: "region-1",
+    regionId: regionIds[0],
     isActive: true,
   });
 
@@ -212,7 +236,7 @@ it("revokes sessions when a user's region changes or account is disabled", async
   const regionUpdate = await PATCH(
     managementRequest(
       "PATCH",
-      { userId: managedUserId, regionId: "region-2" },
+      { userId: managedUserId, regionId: regionIds[1] },
       secretaryCookie,
     ),
   );

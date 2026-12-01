@@ -8,6 +8,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { applicationRoles } from "@/lib/roles";
+import { regions } from "./regions";
 
 export const applicationRoleEnum = pgEnum("application_role", applicationRoles);
 
@@ -20,7 +21,9 @@ export const authUser = pgTable(
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
     role: applicationRoleEnum("role").notNull().default("warga"),
-    regionId: text("region_id"),
+    regionId: text("region_id").references(() => regions.id, {
+      onDelete: "restrict",
+    }),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()

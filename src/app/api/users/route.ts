@@ -7,20 +7,7 @@ import {
   createManagedUser,
   updateManagedUser,
 } from "@/server/services/user-management";
-
-type JsonBodyResult = { ok: true; value: unknown } | { ok: false };
-
-async function readJsonBody(request: Request): Promise<JsonBodyResult> {
-  try {
-    return { ok: true, value: await request.json() };
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      return { ok: false };
-    }
-
-    throw error;
-  }
-}
+import { readJsonBody } from "@/server/http/read-json-body";
 
 export async function POST(request: Request): Promise<Response> {
   const authorization = await authorizeRequest(request, "users.manage");
@@ -49,6 +36,12 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json(
       { message: "Email tersebut sudah digunakan." },
       { status: 409 },
+    );
+  }
+  if (result.status === "invalid_region") {
+    return Response.json(
+      { message: "Wilayah yang dipilih tidak ditemukan." },
+      { status: 400 },
     );
   }
 
@@ -93,6 +86,12 @@ export async function PATCH(request: Request): Promise<Response> {
   if (result.status === "region_required") {
     return Response.json(
       { message: "Peran petugas harus memiliki ID wilayah." },
+      { status: 400 },
+    );
+  }
+  if (result.status === "invalid_region") {
+    return Response.json(
+      { message: "Wilayah yang dipilih tidak ditemukan." },
       { status: 400 },
     );
   }

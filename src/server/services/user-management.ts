@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { auditLogs, authAccount, authSession, authUser } from "@/db/schema";
+import {
+  auditLogs,
+  authAccount,
+  authSession,
+  authUser,
+  regions,
+} from "@/db/schema";
 import {
   assertCanAccess,
   roleRequiresRegion,
@@ -15,12 +21,15 @@ import type {
 } from "@/lib/user-management-schemas";
 
 export type CreateManagedUserResult =
-  { status: "created"; user: ManagedUserDto } | { status: "conflict" };
+  | { status: "created"; user: ManagedUserDto }
+  | { status: "conflict" }
+  | { status: "invalid_region" };
 
 export type UpdateManagedUserResult =
   | { status: "updated"; user: ManagedUserDto }
   | { status: "unchanged"; user: ManagedUserDto }
   | { status: "not_found" }
+  | { status: "invalid_region" }
   | { status: "self_role_change" }
   | { status: "region_required" };
 
@@ -53,6 +62,17 @@ export async function createManagedUser(
   const passwordHash = await hashPassword(input.password);
 
   return db.transaction(async (transaction) => {
+    if (input.regionId) {
+      const [region] = await transaction
+        .select({ id: regions.id })
+        .from(regions)
+        .where(eq(regions.id, input.regionId))
+        .limit(1);
+      if (!region) {
+        return { status: "invalid_region" };
+      }
+    }
+
     const [user] = await transaction
       .insert(authUser)
       .values({
@@ -139,6 +159,16 @@ export async function updateManagedUser(
 
     if (roleRequiresRegion(nextRole) && !nextRegionId) {
       return { status: "region_required" };
+    }
+    if (nextRegionId && nextRegionId !== current.regionId) {
+      const [region] = await transaction
+        .select({ id: regions.id })
+        .from(regions)
+        .where(eq(regions.id, nextRegionId))
+        .limit(1);
+      if (!region) {
+        return { status: "invalid_region" };
+      }
     }
 
     const changed =

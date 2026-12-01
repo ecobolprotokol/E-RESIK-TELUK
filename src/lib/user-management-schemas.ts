@@ -3,9 +3,7 @@ import { roleRequiresRegion } from "./access-control";
 import { applicationRoleSchema } from "./roles";
 
 const createRegionIdSchema = z
-  .string()
-  .trim()
-  .max(128)
+  .uuid()
   .nullable()
   .optional()
   .transform((value) => value || null);
