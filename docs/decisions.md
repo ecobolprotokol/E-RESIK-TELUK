@@ -20,3 +20,10 @@
 - Pilihan: Seluruh fitur diverifikasi secara lokal; tes integrasi menggunakan PostgreSQL lokal sungguhan; berkas dan penjadwalan diuji tanpa layanan terkelola. Integrasi Neon/Vercel dan deployment tidak termasuk kriteria penerimaan pada tahap mana pun.
 - Alasan: Fitur harus dapat dibangun dan diuji tanpa akses penyedia eksternal, sambil menjaga konfigurasi infrastruktur mudah disesuaikan kelak.
 - Dampak: Fase basis data mengutamakan PostgreSQL lokal; berkas dan tugas terjadwal dapat diverifikasi lokal; CI dan E2E tidak bergantung pada secret Neon/Vercel; deployment tidak menjadi blocker atau gerbang.
+
+## 2026-12-01 - Driver database lokal
+
+- Masalah: Koneksi database harus dapat dikembangkan dan diverifikasi tanpa integrasi Neon.
+- Pilihan: Gunakan `postgres` bersama Drizzle ORM dan ambil URL koneksi dari `DATABASE_URL`.
+- Alasan: Menjaga kode aplikasi pada PostgreSQL standar dan mengisolasi akses database di `src/db`.
+- Dampak: Pengembangan memakai PostgreSQL lokal; penyesuaian infrastruktur di masa mendatang tetap terpisah dari aturan bisnis.

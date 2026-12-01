@@ -1,10 +1,10 @@
 # STATUS
 
-- Terakhir diperbarui: 2026-12-01 14:00 WIB
-- Commit terakhir: 2ffe7e5 docs(scope): tetapkan verifikasi lokal tanpa syarat deployment
+- Terakhir diperbarui: 2026-12-01 14:09 WIB
+- Commit terakhir: 96e9483 docs(status): perbarui catatan lingkup verifikasi
 - Branch: main
 - Fase aktif: 1 - Basis Data dan Konfigurasi
-- Tugas berjalan: F1-1 (siap dimulai)
+- Tugas berjalan: F1-2 - skema awal, pengaturan, migrasi, dan seed aman
 
 ## Gerbang terakhir
 
@@ -13,9 +13,9 @@
 | `pnpm format:check`     | Lulus            | Prettier memeriksa seluruh workspace                 |
 | `pnpm lint`             | Lulus            | ESLint tanpa peringatan                              |
 | `pnpm typecheck`        | Lulus            | TypeScript strict                                    |
-| `pnpm test`             | Lulus            | 2 unit test lulus                                    |
+| `pnpm test`             | Lulus            | 5 unit test lulus                                    |
 | `pnpm build`            | Lulus            | Build produksi Next.js selesai                       |
-| `pnpm test:integration` | Belum dijalankan | Akan memakai PostgreSQL lokal sungguhan              |
+| `pnpm test:integration` | Lulus            | 1 tes koneksi berhasil pada PostgreSQL lokal         |
 | `pnpm test:e2e`         | Belum dijalankan | Akan dijalankan dan diverifikasi lokal pada fase E2E |
 
 ## Menunggu data pengelola
@@ -25,14 +25,14 @@
 
 ## Blocker
 
-Tidak ada blocker akses Neon/Vercel atau deployment. Fase 1 akan menyiapkan PostgreSQL lokal untuk pengembangan dan pengujian.
+Tidak ada blocker akses eksternal. Pengujian integrasi berjalan pada PostgreSQL lokal.
 
 ## Langkah berikutnya
 
-1. Tambahkan env.ts, koneksi PostgreSQL lokal, dan Drizzle pada F1-1.
-2. Tambahkan skema awal, migrasi, pengaturan, dan seed pada F1-2.
-3. Jalankan pengujian integrasi pada PostgreSQL lokal sungguhan.
+1. Tambahkan skema awal, migrasi, pengaturan database, dan seed aman pada F1-2.
+2. Jalankan migrasi dan tes integrasi terhadap PostgreSQL lokal.
 
 ## Keputusan sesi ini
 
 - Verifikasi dan pengujian dilakukan lokal; integrasi Neon/Vercel dan deployment bukan kriteria penerimaan fase mana pun. Lihat [decisions.md](./decisions.md).
+- F1-1 selesai: validasi environment dengan Zod dan koneksi PostgreSQL via Drizzle; unit dan integrasi lokal lulus.

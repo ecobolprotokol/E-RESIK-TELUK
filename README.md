@@ -263,6 +263,7 @@ Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dar
 | Formulir           | React Hook Form dan Zod                         | Skema validasi yang sama dipakai di klien dan server  |
 | Grafik             | Recharts                                        |                                                       |
 | Database           | PostgreSQL                                      | Lokal untuk semua pengembangan dan pengujian          |
+| Driver             | `postgres`                                      | Koneksi PostgreSQL lokal melalui URL environment      |
 | ORM                | Drizzle ORM                                     | Skema TypeScript dan migrasi SQL                      |
 | Autentikasi        | Better Auth                                     | Sesi berbasis cookie httpOnly                         |
 | Penyimpanan berkas | Penyimpanan lokal                               | Bukti transfer, dokumentasi, dan lampiran keluhan     |
@@ -353,7 +354,7 @@ Perintah seed menolak berjalan saat `NODE_ENV=production` atau `VERCEL_ENV=produ
 
 ## 10. Variabel Lingkungan
 
-Variabel divalidasi di `src/env.ts`. Aplikasi tidak akan berjalan jika variabel wajib tidak valid.
+Variabel divalidasi sebelum koneksi database atau layanan yang membutuhkannya digunakan. Konfigurasi wajib yang tidak valid menghasilkan galat validasi.
 
 | Nama                       | Wajib               | Sumber           | Keterangan                                              |
 | -------------------------- | ------------------- | ---------------- | ------------------------------------------------------- |
