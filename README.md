@@ -180,7 +180,7 @@ Setiap laporan dapat diekspor ke PDF, XLSX, atau CSV.
 
 ### 3.17 Pengguna, Pengaturan, dan Audit
 
-- **Pengguna:** Sekretaris membuat akun pengurus dan menetapkan peran serta wilayahnya. Akun dapat dinonaktifkan kapan saja, dan sesi aktifnya langsung dicabut.
+- **Pengguna:** Sekretaris membuat akun pengurus dan menetapkan peran serta wilayahnya. Akun dapat dinonaktifkan kapan saja, dan sesi aktifnya langsung dicabut. Perubahan peran atau wilayah juga mencabut sesi aktif.
 - **Pengaturan:** Ketua mengatur nama dan alamat kelurahan, jatuh tempo (default tanggal 10), denda keterlambatan (default nonaktif), nomor rekening, ambang persetujuan pembatalan, dan penanda tangan dokumen.
 - **Audit:** Setiap perubahan penting dicatat dengan nilai sebelum dan sesudahnya. Audit dapat dicari berdasarkan pengguna, aksi, entitas, dan tanggal, dan bersifat hanya-baca.
 
@@ -340,7 +340,7 @@ pnpm db:bootstrap
 pnpm dev
 ```
 
-Buka `http://localhost:3000/sign-in` untuk masuk. Pendaftaran mandiri dinonaktifkan; akun pengurus berikutnya dibuat oleh Sekretaris setelah pengelolaan akun tersedia.
+Buka `http://localhost:3000/sign-in` untuk masuk. Pendaftaran mandiri dinonaktifkan; akun pengurus berikutnya dibuat oleh Sekretaris melalui halaman **Pengelolaan akun**.
 
 Untuk mengisi pengaturan awal pada database lokal:
 
@@ -458,8 +458,8 @@ Jadwal dan route cron dapat diverifikasi secara lokal dengan menjalankan route s
 
 ## 16. Keamanan
 
-- **Autentikasi:** sesi berbasis cookie httpOnly. Akun yang dinonaktifkan langsung kehilangan akses. Akun dapat dibuat hanya oleh Sekretaris atau melalui bootstrap Super Admin.
-- **Otorisasi:** setiap aksi memeriksa sesi, peran, lalu kepemilikan atau wilayah data di server.
+- **Autentikasi:** sesi berbasis cookie httpOnly. Akun yang dinonaktifkan langsung kehilangan akses. Akun awal berperan Ketua dibuat melalui bootstrap lokal; akun pengurus berikutnya dibuat oleh Sekretaris.
+- **Otorisasi:** setiap aksi memeriksa sesi, peran, lalu kepemilikan atau wilayah data di server. Sekretaris tidak dapat mengubah peran akunnya sendiri.
 - **Data pelanggan:** NIK disimpan sebagai teks biasa, dan hanya ditampilkan kepada Sekretaris dan Bendahara. Akses ke database lokal dibatasi melalui konfigurasi environment dan kontrol akses server.
 - **Berkas:** jenis berkas diperiksa dari isinya, bukan dari ekstensi. Ukuran maksimum 5 MB. Nama berkas diganti dengan UUID. Berkas diakses melalui rute yang memeriksa hak akses.
 - **Header HTTP:** HSTS, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, dan X-Frame-Options dikonfigurasi dan diverifikasi pada server aplikasi lokal.

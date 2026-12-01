@@ -2,9 +2,16 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import type { ApplicationRole } from "@/lib/roles";
 import { authAccount, authUser } from "@/db/schema";
 
-export async function createAuthTestUser() {
+export async function createAuthTestUser({
+  role = "warga",
+  regionId = null,
+}: {
+  role?: ApplicationRole;
+  regionId?: string | null;
+} = {}) {
   const id = randomUUID();
   const email = `auth-${id}@example.test`;
   const password = `Test-${id}-secure-password`;
@@ -17,7 +24,8 @@ export async function createAuthTestUser() {
       name,
       email,
       emailVerified: true,
-      role: "warga",
+      role,
+      regionId,
     });
     await transaction.insert(authAccount).values({
       id: randomUUID(),

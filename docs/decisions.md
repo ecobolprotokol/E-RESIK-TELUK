@@ -48,3 +48,24 @@
 - Pilihan: Tetapkan `export const instant = false` pada `/` dan `/sign-in`, sesuai rekomendasi runtime Next.js untuk rute yang perlu data permintaan secara blocking.
 - Alasan: Sesi autentikasi berasal dari cookie permintaan dan tidak dapat ditentukan saat prerender.
 - Dampak: Kedua halaman dirender saat diminta; build produksi dan alur E2E lokal lulus.
+
+## 2026-12-01 - Pemetaan izin dan lingkup akses
+
+- Masalah: README menetapkan tanggung jawab peran, tetapi belum menetapkan nama izin aplikasi untuk tiap aksi.
+- Pilihan: Petakan izin hanya ke tanggung jawab yang tertulis pada README; peran seksi wajib memiliki dan cocok dengan ID wilayah, sedangkan akses warga wajib cocok dengan pemilik data.
+- Alasan: Menegakkan prinsip hak minimum tanpa menambah peran atau kewenangan bisnis.
+- Dampak: Matriks izin berada di `src/lib/access-control.ts`; ID wilayah tetap berupa teks sampai data wilayah tersedia pada fase berikutnya.
+
+## 2026-12-01 - Provisioning akun oleh Sekretaris
+
+- Masalah: Akun pengurus dibuat langsung oleh Sekretaris, sementara alur verifikasi email belum menjadi bagian autentikasi lokal.
+- Pilihan: Akun yang dibuat Sekretaris ditandai terverifikasi; perubahan peran, wilayah, atau status menghapus seluruh sesi akun tersebut.
+- Alasan: Akun dibuat melalui proses administratif tepercaya dan perubahan otorisasi harus segera berlaku.
+- Dampak: Kata sandi awal diberikan pada saat pembuatan akun; verifikasi email tidak menjadi prasyarat untuk login akun yang diprovisikan Sekretaris.
+
+## 2026-12-01 - Pencegahan eskalasi peran sendiri
+
+- Masalah: Sekretaris memiliki izin untuk menetapkan peran akun, termasuk ketika akun yang dipilih adalah akunnya sendiri.
+- Pilihan: Tolak perubahan peran pada akun milik aktor yang sedang masuk.
+- Alasan: Mencegah pengguna menaikkan hak aksesnya sendiri melalui pengelolaan akun.
+- Dampak: Perubahan peran akun Sekretaris harus dilakukan oleh Sekretaris lain; penolakan diuji pada integrasi dengan PostgreSQL lokal.

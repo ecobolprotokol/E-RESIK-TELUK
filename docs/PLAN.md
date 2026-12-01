@@ -21,7 +21,15 @@
 | ID   | Tugas                                             | Bagian README | Dependensi | Status  |
 | ---- | ------------------------------------------------- | ------------- | ---------- | ------- |
 | F2-1 | Implementasikan Better Auth, sesi, dan akun lokal | 4, 6, 7, 10   | F1-2       | selesai |
-| F2-2 | Tegakkan hak akses server dan pengelolaan akun    | 3.17, 4, 16   | F2-1       | siap    |
+| F2-2 | Tegakkan hak akses server dan pengelolaan akun    | 3.17, 4, 16   | F2-1       | selesai |
+
+## Fase 3 - Data Induk
+
+| ID   | Tugas                                                            | Bagian README | Dependensi | Status   |
+| ---- | ---------------------------------------------------------------- | ------------- | ---------- | -------- |
+| F3-1 | Implementasikan data wilayah dan kategori beserta batas hapusnya | 3.2           | F2-2       | siap     |
+| F3-2 | Implementasikan data pelanggan, kode, pencarian, dan status      | 3.3           | F3-1       | menunggu |
+| F3-3 | Implementasikan templat dan impor CSV dengan validasi per baris  | 3.3           | F3-2       | menunggu |
 
 ## Fase 3 dan seterusnya
 

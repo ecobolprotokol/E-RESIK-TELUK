@@ -14,3 +14,14 @@ export const applicationRoles = [
 export const applicationRoleSchema = z.enum(applicationRoles);
 
 export type ApplicationRole = z.infer<typeof applicationRoleSchema>;
+
+export const applicationRoleLabels: Record<ApplicationRole, string> = {
+  pelindung: "Pelindung",
+  ketua: "Ketua",
+  sekretaris: "Sekretaris",
+  bendahara: "Bendahara",
+  seksi_iuran: "Seksi Iuran",
+  seksi_operasional: "Seksi Operasional",
+  seksi_penyuluhan: "Seksi Penyuluhan dan Kesehatan",
+  warga: "Warga",
+};
