@@ -1,7 +1,7 @@
 # STATUS
 
-- Terakhir diperbarui: 2026-12-01 14:09 WIB
-- Commit terakhir: 96e9483 docs(status): perbarui catatan lingkup verifikasi
+- Terakhir diperbarui: 2026-12-01 14:10 WIB
+- Commit terakhir: 841166d feat(database): validasi env dan koneksi PostgreSQL lokal (README 7,10,12)
 - Branch: main
 - Fase aktif: 1 - Basis Data dan Konfigurasi
 - Tugas berjalan: F1-2 - skema awal, pengaturan, migrasi, dan seed aman
