@@ -1,22 +1,22 @@
 # STATUS
 
-- Terakhir diperbarui: 2026-12-01 13:48 WIB
-- Commit terakhir: 4379da8 chore(fondasi): inisialisasi Next.js dan toolchain (README 7,8,11,13)
+- Terakhir diperbarui: 2026-12-01 14:00 WIB
+- Commit terakhir: ae63be9 docs(status): catat fondasi fase 0
 - Branch: main
 - Fase aktif: 1 - Basis Data dan Konfigurasi
-- Tugas berjalan: F1-1
+- Tugas berjalan: F1-1 (siap dimulai)
 
 ## Gerbang terakhir
 
-| Gerbang                 | Hasil            | Catatan                              |
-| ----------------------- | ---------------- | ------------------------------------ |
-| `pnpm format:check`     | Lulus            | Prettier memeriksa seluruh workspace |
-| `pnpm lint`             | Lulus            | ESLint tanpa peringatan              |
-| `pnpm typecheck`        | Lulus            | TypeScript strict                    |
-| `pnpm test`             | Lulus            | 2 unit test lulus                    |
-| `pnpm build`            | Lulus            | Build produksi Next.js selesai       |
-| `pnpm test:integration` | Belum dijalankan | Menunggu Neon branch pengujian       |
-| `pnpm test:e2e`         | Belum dijalankan | Akan dijalankan pada fase E2E        |
+| Gerbang                 | Hasil            | Catatan                                              |
+| ----------------------- | ---------------- | ---------------------------------------------------- |
+| `pnpm format:check`     | Lulus            | Prettier memeriksa seluruh workspace                 |
+| `pnpm lint`             | Lulus            | ESLint tanpa peringatan                              |
+| `pnpm typecheck`        | Lulus            | TypeScript strict                                    |
+| `pnpm test`             | Lulus            | 2 unit test lulus                                    |
+| `pnpm build`            | Lulus            | Build produksi Next.js selesai                       |
+| `pnpm test:integration` | Belum dijalankan | Akan memakai PostgreSQL lokal sungguhan              |
+| `pnpm test:e2e`         | Belum dijalankan | Akan dijalankan dan diverifikasi lokal pada fase E2E |
 
 ## Menunggu data pengelola
 
@@ -25,12 +25,14 @@
 
 ## Blocker
 
-| Tugas              | Yang dibutuhkan                                                 | Dari siapa      |
-| ------------------ | --------------------------------------------------------------- | --------------- |
-| F1-1 ke atas       | `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, kredensial Neon/Vercel | Pengelola akses |
-| `test:integration` | Branch Neon pengujian dan secret GitHub                         | Pengelola akses |
+Tidak ada blocker akses Neon/Vercel atau deployment. Fase 1 akan menyiapkan PostgreSQL lokal untuk pengembangan dan pengujian.
 
 ## Langkah berikutnya
 
-1. Tambahkan env.ts, koneksi Neon, dan Drizzle pada F1-1.
+1. Tambahkan env.ts, koneksi PostgreSQL lokal, dan Drizzle pada F1-1.
 2. Tambahkan skema awal, migrasi, pengaturan, dan seed pada F1-2.
+3. Jalankan pengujian integrasi pada PostgreSQL lokal sungguhan.
+
+## Keputusan sesi ini
+
+- Verifikasi dan pengujian dilakukan lokal; integrasi Neon/Vercel dan deployment bukan kriteria penerimaan fase mana pun. Lihat [decisions.md](./decisions.md).

@@ -7,9 +7,6 @@ Aplikasi web untuk mengelola retribusi sampah di Kelurahan Teluk secara terpadu,
 [![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Deploy](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
-[![Database](https://img.shields.io/badge/database-Neon-00E599?logo=postgresql&logoColor=white)](https://neon.com)
-
 ---
 
 ## Daftar Isi
@@ -27,7 +24,7 @@ Aplikasi web untuk mengelola retribusi sampah di Kelurahan Teluk secara terpadu,
 11. [Perintah](#11-perintah)
 12. [Database dan Migrasi](#12-database-dan-migrasi)
 13. [Pengujian dan CI](#13-pengujian-dan-ci)
-14. [Deployment](#14-deployment)
+14. [Integrasi Penyedia dan Deployment](#14-integrasi-penyedia-dan-deployment)
 15. [Penjadwalan](#15-penjadwalan)
 16. [Keamanan](#16-keamanan)
 17. [Kontribusi](#17-kontribusi)
@@ -39,7 +36,7 @@ Aplikasi web untuk mengelola retribusi sampah di Kelurahan Teluk secara terpadu,
 
 E-RESIK TELUK membantu pengurus kelurahan mengelola seluruh siklus retribusi sampah dalam satu aplikasi. Setiap perubahan keuangan tercatat, setiap pengguna melihat data sesuai perannya, dan warga dapat memeriksa tagihannya sendiri kapan saja.
 
-Aplikasi dibangun dengan Next.js dan dijalankan sepenuhnya di Vercel, dengan database PostgreSQL dari Neon yang dipasang melalui Vercel Marketplace. Tidak ada server atau container yang perlu dikelola.
+Aplikasi dibangun dengan Next.js dan seluruh fitur dikembangkan, dijalankan, serta diverifikasi di lingkungan lokal. PostgreSQL lokal digunakan untuk pengembangan dan pengujian integrasi. Neon dan Vercel merupakan opsi integrasi/deployment di masa mendatang, bukan prasyarat atau kriteria penerimaan pada tahap mana pun.
 
 ---
 
@@ -49,7 +46,7 @@ Aplikasi dibangun dengan Next.js dan dijalankan sepenuhnya di Vercel, dengan dat
 2. **Akses ditegakkan di server.** Menyembunyikan tombol di antarmuka bukan pengamanan. Setiap aksi memeriksa peran dan kepemilikan data di server.
 3. **Perhitungan uang di satu tempat.** Total, sisa, realisasi, dan tunggakan dihitung di lapisan layanan. Antarmuka hanya menampilkan hasilnya.
 4. **Sederhana di sisi antarmuka.** Data dibaca di Server Components, perubahan dikirim lewat Server Actions, dan tidak ada state global yang kompleks.
-5. **Satu jalur deployment.** Vercel dan Neon menjadi satu-satunya lingkungan, sehingga perilaku lokal, preview, dan produksi sama.
+5. **Dapat dikonfigurasi.** Konfigurasi layanan berasal dari environment, sehingga pengembangan dan pengujian lokal tidak bergantung pada kredensial penyedia hosting atau database.
 
 ---
 
@@ -233,13 +230,13 @@ Seluruh pembatasan ditegakkan di server. Petugas hanya dapat mengakses data di w
 
 ```mermaid
 flowchart LR
-    U[Pengurus dan Warga] --> V[Vercel: Next.js]
+    U[Pengurus dan Warga] --> V[Next.js: lokal]
     V --> A[Better Auth]
     V --> S[Lapisan Layanan]
     S --> D[Drizzle ORM]
-    D --> N[(Neon Postgres)]
-    V --> B[(Vercel Blob)]
-    C[Vercel Cron] --> V
+    D --> N[(PostgreSQL lokal)]
+    V --> B[Penyimpanan lokal]
+    C[Pengujian cron lokal] --> V
 ```
 
 Alur kode bersifat satu arah:
@@ -247,11 +244,11 @@ Alur kode bersifat satu arah:
 1. **Halaman** (Server Components) membaca data melalui layanan.
 2. **Server Actions** menerima perubahan dari formulir, memvalidasi input, lalu memanggil layanan.
 3. **Lapisan layanan** (`src/server/services/`) menegakkan hak akses, aturan bisnis, transaksi, audit, dan notifikasi.
-4. **Drizzle ORM** mengakses Neon.
+4. **Drizzle ORM** mengakses PostgreSQL melalui konfigurasi environment.
 
 Komponen klien hanya menangani interaksi lokal seperti membuka dialog dan menampilkan umpan balik. Komponen klien tidak menghitung nilai uang dan tidak mengakses database.
 
-Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dari formulir: unduhan PDF, endpoint cron, dan endpoint autentikasi.
+Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dari formulir: unduhan PDF, endpoint cron, dan endpoint autentikasi. Penyimpanan berkas dan pemanggilan tugas terjadwal dapat dijalankan serta diuji secara lokal tanpa integrasi Vercel.
 
 ---
 
@@ -265,15 +262,14 @@ Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dar
 | UI                 | React 19, Tailwind CSS v4, shadcn/ui (Radix UI) |                                                       |
 | Formulir           | React Hook Form dan Zod                         | Skema validasi yang sama dipakai di klien dan server  |
 | Grafik             | Recharts                                        |                                                       |
-| Database           | Neon Serverless Postgres                        | Dipasang melalui Vercel Marketplace                   |
-| Driver             | `@neondatabase/serverless`                      | Satu-satunya driver untuk semua lingkungan            |
+| Database           | PostgreSQL                                      | Lokal untuk semua pengembangan dan pengujian          |
 | ORM                | Drizzle ORM                                     | Skema TypeScript dan migrasi SQL                      |
 | Autentikasi        | Better Auth                                     | Sesi berbasis cookie httpOnly                         |
-| Penyimpanan berkas | Vercel Blob                                     | Bukti transfer, dokumentasi, dan lampiran keluhan     |
+| Penyimpanan berkas | Penyimpanan lokal                               | Bukti transfer, dokumentasi, dan lampiran keluhan     |
 | PDF                | `@react-pdf/renderer`                           | Kuitansi, tagihan, surat peringatan, laporan          |
 | Excel dan CSV      | ExcelJS, parser CSV                             | Ekspor laporan dan impor pelanggan                    |
-| Penjadwalan        | Vercel Cron Jobs                                | Tugas harian                                          |
-| Hosting            | Vercel (region `sin1`)                          | Deployment otomatis dari Git                          |
+| Penjadwalan        | Route dan pemanggil lokal                       | Tugas harian dapat diuji lokal                        |
+| Hosting            | Next.js lokal                                   | Hosting terkelola bukan bagian kriteria               |
 | Pengujian          | Vitest, Testing Library, Playwright             | Unit, integrasi, komponen, dan end-to-end             |
 | Kualitas kode      | ESLint, Prettier, TypeScript                    |                                                       |
 | Paket              | pnpm 9                                          |                                                       |
@@ -285,7 +281,7 @@ Route handler dipakai hanya untuk kebutuhan yang memang bukan perubahan data dar
 ```text
 e-resik-teluk/
 ├── docs/                     Dokumentasi produk dan operasional
-├── migrations/               Migrasi SQL yang dijalankan saat build
+├── migrations/               Migrasi SQL database
 ├── public/                   Aset statis
 ├── scripts/                  Migrasi, bootstrap, seed, dan pemeriksaan
 ├── src/
@@ -306,7 +302,6 @@ e-resik-teluk/
 │   └── e2e/                  Skenario Playwright
 ├── drizzle.config.ts
 ├── playwright.config.ts
-├── vercel.json               Region, perintah build, header keamanan, dan cron
 └── vitest.config.ts
 ```
 
@@ -314,14 +309,13 @@ e-resik-teluk/
 
 ## 9. Memulai Pengembangan
 
-Pengembangan memakai database Neon dari Vercel, sehingga tidak perlu menjalankan PostgreSQL di komputer sendiri.
+Pengembangan dan pengujian dijalankan lokal menggunakan PostgreSQL lokal dan konfigurasi environment. Tidak diperlukan akun, kredensial, CLI, atau layanan Neon/Vercel.
 
 ### 9.1 Prasyarat
 
 - Node.js 22 LTS atau lebih baru
 - pnpm 9.12 atau lebih baru (`corepack enable`)
-- Akses ke proyek Vercel dan Neon organisasi
-- Vercel CLI (`pnpm dlx vercel` atau instalasi global)
+- PostgreSQL lokal untuk pengembangan dan tes integrasi
 
 ### 9.2 Langkah
 
@@ -331,36 +325,29 @@ git clone https://github.com/OWNER/REPO.git
 cd REPO
 pnpm install
 
-# 2. Hubungkan ke proyek Vercel (sekali)
-vercel link
-
-# 3. Unduh variabel lingkungan lingkungan Development
-#    Lingkungan ini menunjuk ke branch dev Neon.
-vercel env pull .env.local
-
-# 4. Lengkapi variabel yang belum diisi (lihat bagian 10)
-#    Buat nilai rahasia dengan:
+# 2. Atur variabel lokal di .env.local (lihat bagian 10)
+#    Jangan masukkan kredensial atau rahasia ke Git.
 openssl rand -base64 48
 
-# 5. Terapkan migrasi ke branch dev
+# 3. Terapkan migrasi ke PostgreSQL lokal
 pnpm db:migrate
 
-# 6. Buat Super Admin pertama (idempoten)
+# 4. Buat Super Admin pertama (idempoten)
 pnpm db:bootstrap
 
-# 7. Jalankan aplikasi
+# 5. Jalankan aplikasi
 pnpm dev
 ```
 
-Buka `http://localhost:3000` dan masuk dengan akun dari langkah 6.
+Buka `http://localhost:3000` dan masuk dengan akun dari langkah 4.
 
-Untuk data contoh di branch dev:
+Untuk data contoh di database lokal:
 
 ```bash
 pnpm db:seed
 ```
 
-Perintah seed hanya berjalan jika `VERCEL_ENV` tidak bernilai `production`.
+Perintah seed menolak berjalan saat `NODE_ENV=production` atau `VERCEL_ENV=production`.
 
 ---
 
@@ -368,19 +355,17 @@ Perintah seed hanya berjalan jika `VERCEL_ENV` tidak bernilai `production`.
 
 Variabel divalidasi di `src/env.ts`. Aplikasi tidak akan berjalan jika variabel wajib tidak valid.
 
-| Nama                       | Wajib               | Sumber               | Keterangan                                              |
-| -------------------------- | ------------------- | -------------------- | ------------------------------------------------------- |
-| `DATABASE_URL`             | Ya                  | Integrasi Neon       | URL koneksi pooled untuk runtime                        |
-| `DATABASE_URL_UNPOOLED`    | Ya                  | Integrasi Neon       | URL koneksi langsung untuk migrasi                      |
-| `BETTER_AUTH_SECRET`       | Ya                  | Manual               | Minimal 32 karakter acak                                |
-| `BETTER_AUTH_URL`          | Ya                  | Manual               | URL dasar aplikasi, misalnya `http://localhost:3000`    |
-| `APP_URL`                  | Ya                  | Manual               | URL aplikasi untuk tautan di dokumen                    |
-| `CRON_SECRET`              | Ya                  | Manual               | Minimal 32 karakter acak; memverifikasi permintaan cron |
-| `BLOB_READ_WRITE_TOKEN`    | Ya                  | Lampiran Vercel Blob | Akses penyimpanan berkas                                |
-| `BOOTSTRAP_ADMIN_EMAIL`    | Saat `db:bootstrap` | Manual               | Email Super Admin pertama                               |
-| `BOOTSTRAP_ADMIN_PASSWORD` | Saat `db:bootstrap` | Manual               | Kata sandi Super Admin pertama, minimal 12 karakter     |
+| Nama                       | Wajib               | Sumber           | Keterangan                                              |
+| -------------------------- | ------------------- | ---------------- | ------------------------------------------------------- |
+| `DATABASE_URL`             | Ya                  | PostgreSQL lokal | URL koneksi database pengembangan atau pengujian        |
+| `BETTER_AUTH_SECRET`       | Ya                  | Manual           | Minimal 32 karakter acak                                |
+| `BETTER_AUTH_URL`          | Ya                  | Manual           | URL dasar aplikasi, misalnya `http://localhost:3000`    |
+| `APP_URL`                  | Ya                  | Manual           | URL aplikasi untuk tautan di dokumen                    |
+| `CRON_SECRET`              | Ya                  | Manual           | Minimal 32 karakter acak; memverifikasi permintaan cron |
+| `BOOTSTRAP_ADMIN_EMAIL`    | Saat `db:bootstrap` | Manual           | Email Super Admin pertama                               |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Saat `db:bootstrap` | Manual           | Kata sandi Super Admin pertama, minimal 12 karakter     |
 
-Variabel `NODE_ENV` dan `VERCEL_ENV` diatur otomatis oleh Vercel.
+Pengaturan lokal ditentukan di `.env.local`; kode tidak boleh mensyaratkan `VERCEL_ENV`. Konfigurasi infrastruktur harus terpisah dari aturan bisnis agar dapat disesuaikan kelak tanpa mengubah fitur aplikasi.
 
 Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitignore`.
 
@@ -410,7 +395,7 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 
 - Skema didefinisikan di `src/db/schema/`. Perubahan diterapkan melalui berkas SQL di `migrations/`.
 - Setiap migrasi berjalan dalam transaksi. Runner menyimpan checksum, sehingga berkas yang sudah diterapkan tidak boleh diubah. Perubahan dilakukan dengan migrasi baru.
-- Migrasi dijalankan di perintah build Vercel, sebelum aplikasi dibangun, untuk setiap lingkungan.
+- Migrasi dijalankan secara eksplisit ke database lokal dengan `pnpm db:migrate`. Proses build tidak mengubah database.
 - Perubahan harus kompatibel mundur. Kolom baru ditambahkan lebih dulu. Kolom lama dihapus pada migrasi berikutnya, setelah kode lama tidak lagi digunakan.
 - Integritas dijaga oleh foreign key, constraint `CHECK` (misalnya `dibayar` tidak boleh melebihi total), dan indeks unik.
 
@@ -429,58 +414,27 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 Aturan pengujian:
 
 - Setiap kebutuhan prioritas tinggi memiliki minimal satu tes.
-- Tes integrasi berjalan terhadap Neon branch khusus pengujian, bukan mock.
+- Tes integrasi berjalan terhadap PostgreSQL lokal sungguhan yang terisolasi untuk pengujian, bukan mock.
 - Unit test dijalankan dengan dua zona waktu, UTC dan Asia/Jakarta, untuk memastikan perhitungan tanggal tidak bergantung pada zona server.
 
 ### Job CI
 
-Workflow di `.github/workflows/ci.yml` berjalan pada setiap pull request dan push ke `main`.
+Workflow CI, jika digunakan, menjalankan tes dengan PostgreSQL sementara/lokal dan tidak membutuhkan secret Neon/Vercel.
 
-| Job           | Isi                                                  |
-| ------------- | ---------------------------------------------------- |
-| `static`      | Lint, typecheck, dan format                          |
-| `unit`        | Unit test pada dua zona waktu                        |
-| `integration` | Migrasi dan tes integrasi pada Neon branch pengujian |
-| `e2e`         | Build produksi dan Playwright                        |
+| Job           | Isi                                                       |
+| ------------- | --------------------------------------------------------- |
+| `static`      | Lint, typecheck, dan format                               |
+| `unit`        | Unit test pada dua zona waktu                             |
+| `integration` | Migrasi dan tes integrasi pada PostgreSQL pengujian lokal |
+| `e2e`         | Build produksi dan Playwright                             |
 
-Secret yang dibutuhkan di GitHub: `NEON_TEST_DATABASE_URL` dan `NEON_TEST_DATABASE_URL_UNPOOLED`, yang menunjuk ke branch pengujian Neon.
-
-Pull request hanya dapat di-merge jika seluruh job hijau. Deployment production hanya berasal dari `main`.
+Tidak ada secret penyedia eksternal yang menjadi prasyarat. Integrasi Neon/Vercel dan deployment bukan kriteria tahap ini.
 
 ---
 
-## 14. Deployment
+## 14. Integrasi Penyedia dan Deployment
 
-Deployment sepenuhnya dilakukan oleh Vercel.
-
-### 14.1 Proyek Vercel
-
-- Hubungkan repositori GitHub ke proyek Vercel.
-- Branch `main` menjadi production. Setiap branch lain menjadi preview.
-- Atur Ignored Build Step atau branch protection agar production hanya dibangun dari commit yang lolos CI.
-- Region fungsi: `sin1` (Singapura).
-- Perintah build: `pnpm db:migrate && pnpm build`.
-
-### 14.2 Neon melalui Vercel Marketplace
-
-- Pasang integrasi Neon dari Vercel Marketplace dan pilih region Singapura.
-- Integrasi membuat branch untuk setiap lingkungan:
-  - **Production:** branch default Neon.
-  - **Preview:** branch per deployment preview, dibuat dari data production.
-  - **Development:** branch `dev`, dipakai oleh `vercel env pull`.
-- `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` diisi otomatis oleh integrasi.
-
-Catatan: branch preview menyalin data production sebagaimana yang disediakan integrasi. Pengaturan akses preview di Vercel harus dibatasi kepada anggota tim.
-
-### 14.3 Variabel lingkungan di Vercel
-
-Atur variabel dari bagian 10 untuk lingkungan Production dan Preview. Gunakan nilai rahasia yang berbeda untuk setiap lingkungan.
-
-### 14.4 Rollback
-
-- Rollback kode dilakukan dengan Instant Rollback di Vercel.
-- Karena migrasi bersifat kompatibel mundur, rollback kode aman dilakukan tanpa mengubah database.
-- Pemulihan data dilakukan dengan point-in-time restore di Neon ke branch baru.
+Integrasi Neon, Vercel, layanan penyimpanan terkelola, dan deployment berada di luar lingkup serta kriteria penerimaan seluruh tahap. Fokus proyek adalah seluruh fitur dapat dijalankan dan diverifikasi secara lokal. Konfigurasi aplikasi harus tetap dipisahkan dari aturan bisnis agar penyedia dapat dikonfigurasi kemudian tanpa menjadikan integrasi atau deployment sebagai prasyarat penyelesaian.
 
 ---
 
@@ -493,20 +447,7 @@ Jadwal dalam UTC. Konversi ke WIB dengan menambah 7 jam.
 | `generate-tagihan` | `5 17 * * *`  | 00.05 setiap hari | Membuat tagihan pada tanggal 1 WIB. Aman dijalankan ulang.      |
 | `tandai-tunggakan` | `15 17 * * *` | 00.15 setiap hari | Memperbarui status tunggakan dan membuat notifikasi jatuh tempo |
 
-Jadwal ini berjalan di paket Vercel Hobby. Setiap route cron memeriksa header `Authorization: Bearer <CRON_SECRET>` dan menolak permintaan lain.
-
-Konfigurasi di `vercel.json`:
-
-```json
-{
-  "regions": ["sin1"],
-  "buildCommand": "pnpm db:migrate && pnpm build",
-  "crons": [
-    { "path": "/api/cron/generate-tagihan", "schedule": "5 17 * * *" },
-    { "path": "/api/cron/tandai-tunggakan", "schedule": "15 17 * * *" }
-  ]
-}
-```
+Jadwal dan route cron dapat diverifikasi secara lokal dengan menjalankan route secara langsung. Integrasi scheduler eksternal bukan kriteria penerimaan. Setiap route cron memeriksa header `Authorization: Bearer <CRON_SECRET>` dan menolak permintaan lain.
 
 ---
 
@@ -514,9 +455,9 @@ Konfigurasi di `vercel.json`:
 
 - **Autentikasi:** sesi berbasis cookie httpOnly. Akun yang dinonaktifkan langsung kehilangan akses. Akun dapat dibuat hanya oleh Sekretaris atau melalui bootstrap Super Admin.
 - **Otorisasi:** setiap aksi memeriksa sesi, peran, lalu kepemilikan atau wilayah data di server.
-- **Data pelanggan:** NIK disimpan sebagai teks biasa, dan hanya ditampilkan kepada Sekretaris dan Bendahara. Akses ke database dilindungi oleh kredensial dari Neon dan rahasia Vercel.
+- **Data pelanggan:** NIK disimpan sebagai teks biasa, dan hanya ditampilkan kepada Sekretaris dan Bendahara. Akses ke database lokal dibatasi melalui konfigurasi environment dan kontrol akses server.
 - **Berkas:** jenis berkas diperiksa dari isinya, bukan dari ekstensi. Ukuran maksimum 5 MB. Nama berkas diganti dengan UUID. Berkas diakses melalui rute yang memeriksa hak akses.
-- **Header HTTP:** HSTS, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, dan X-Frame-Options dikonfigurasi di `vercel.json`.
+- **Header HTTP:** HSTS, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, dan X-Frame-Options dikonfigurasi dan diverifikasi pada server aplikasi lokal.
 - **Audit:** perubahan penting tercatat dan tidak dapat dihapus melalui aplikasi.
 - **Log:** log tidak mencantumkan kata sandi, token, atau isi berkas.
 

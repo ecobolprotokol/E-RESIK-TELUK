@@ -13,3 +13,10 @@
 - Pilihan: Membuat rencana ringkas dari fase AGENTS dan menyimpan keputusan awal di dokumen ini.
 - Alasan: Dokumen tersebut merupakan sumber kebenaran wajib untuk melanjutkan pekerjaan.
 - Dampak: Pekerjaan dimulai dari fase 0 dan status dilacak secara eksplisit.
+
+## 2026-12-01 - Verifikasi lokal dan batas integrasi
+
+- Masalah: Rencana awal mensyaratkan Neon, Vercel, kredensial eksternal, dan deployment untuk menyelesaikan tahap implementasi.
+- Pilihan: Seluruh fitur diverifikasi secara lokal; tes integrasi menggunakan PostgreSQL lokal sungguhan; berkas dan penjadwalan diuji tanpa layanan terkelola. Integrasi Neon/Vercel dan deployment tidak termasuk kriteria penerimaan pada tahap mana pun.
+- Alasan: Fitur harus dapat dibangun dan diuji tanpa akses penyedia eksternal, sambil menjaga konfigurasi infrastruktur mudah disesuaikan kelak.
+- Dampak: Fase basis data mengutamakan PostgreSQL lokal; berkas dan tugas terjadwal dapat diverifikasi lokal; CI dan E2E tidak bergantung pada secret Neon/Vercel; deployment tidak menjadi blocker atau gerbang.

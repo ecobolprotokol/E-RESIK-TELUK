@@ -45,8 +45,8 @@ Lakukan berurutan tanpa menunggu konfirmasi:
   - `console.log` sisa debug
   - Tombol yang tidak melakukan apa-apa
   - Tes yang di-skip (`it.skip`, `test.todo`)
-- Mock hanya boleh di tes unit. Tes integrasi memakai database sungguhan (branch pengujian Neon), sesuai README bagian 13.
-- Seed data contoh hanya di `scripts/`. Seed wajib menolak berjalan jika `VERCEL_ENV` bernilai `production`.
+- Mock hanya boleh di tes unit. Tes integrasi memakai PostgreSQL sungguhan yang berjalan lokal, sesuai README bagian 13.
+- Seed data contoh hanya di `scripts/`. Seed wajib menolak berjalan di lingkungan production.
 
 ## 4. Anti-halusinasi
 
@@ -69,9 +69,9 @@ Urutan wajib. Tugas belum selesai jika ada yang gagal:
 6. `pnpm test:integration`, jika tugas menyentuh data atau layanan
 7. `pnpm test:e2e`, pada fase E2E dan setiap perubahan alur kritis
 
-Gerbang 1–5 dijalankan sejak fase 0. Gerbang 6–7 membutuhkan branch Neon pengujian. Jika belum tersedia, tugas yang bergantung padanya ditandai `menunggu` di `STATUS.md`. Tugas itu tidak ditandai selesai, dan tes integrasi tidak diganti mock.
+Gerbang 1–5 dijalankan sejak fase 0. Gerbang integrasi dan E2E dijalankan secara lokal. Tes integrasi wajib memakai PostgreSQL lokal sungguhan, bukan mock. Neon, Vercel, kredensial penyedia, dan deployment tidak diperlukan sebagai prasyarat atau kriteria selesai.
 
-Setiap perintah di README bagian 11 harus ada di `package.json` dan berjalan sebelum fase 1 dimulai.
+Perintah kualitas fondasi di README bagian 11 harus tersedia dan berjalan sebelum fase 1 dimulai. Perintah database harus tersedia dan diverifikasi saat tugas basis data fase 1 selesai.
 
 ## 6. Definisi selesai per tugas
 
@@ -81,6 +81,7 @@ Sebuah tugas selesai jika semua ini terpenuhi:
 - Hak akses ditegakkan di server. Setiap aksi baru punya tes hak akses, termasuk tes penolakan untuk peran yang tidak berhak.
 - Kebutuhan prioritas tinggi punya minimal satu tes (README bagian 13).
 - Jika skema berubah: ada migrasi baru. Migrasi lama tidak diubah (README bagian 12).
+- Fitur dapat dikonfigurasi dan diverifikasi di lingkungan lokal tanpa kredensial Neon atau Vercel.
 - Perubahan penting dicatat di audit. Notifikasi dibuat dalam transaksi yang sama dengan perubahan pemicunya (README bagian 3.15 dan 16).
 - Semua gerbang lulus dan hasilnya dicatat.
 - `PLAN.md`, `STATUS.md`, dan `decisions.md` (jika ada keputusan baru) sudah diperbarui.
@@ -110,15 +111,18 @@ Agent tidak bertanya dan tidak menunggu. Setiap situasi ditangani dengan cara be
 2. Catat di `docs/decisions.md` dengan format: tanggal, masalah, pilihan, alasan, dampak.
 3. Lanjutkan.
 
-**Hambatan akses** (misalnya Neon belum terpasang, token Vercel Blob belum ada, secret GitHub belum diisi):
+**Hambatan akses lokal** (misalnya PostgreSQL lokal atau dependensi yang diperlukan tidak tersedia):
 
 1. Jangan membuat workaround yang berpura-pura berhasil, seperti mock untuk tes integrasi atau nilai palsu untuk variabel lingkungan.
 2. Tandai tugas `menunggu` di `STATUS.md`, sebutkan akses apa yang dibutuhkan.
 3. Lanjutkan semua tugas lain yang tidak bergantung padanya.
 
+Kredensial Neon/Vercel dan akses deployment bukan hambatan, karena integrasi penyedia dan deployment berada di luar lingkup seluruh tahap.
+
 **Batas yang tidak pernah dilanggar:**
 
 - Tidak menyentuh lingkungan production (Neon production atau Vercel production). Agent tidak mencari jalan memperolehnya.
+- Integrasi Neon/Vercel dan deployment bukan kriteria penerimaan pada tahap mana pun. Implementasi harus berfungsi dan terverifikasi secara lokal serta mudah dikonfigurasi melalui environment saat integrasi penyedia kelak dibutuhkan.
 - Tidak menghapus data atau file yang belum dibuat agent sendiri dalam sesi ini, kecuali ditulis di `PLAN.md` sebagai bagian tugas yang sudah jelas.
 - Tidak mengubah migrasi yang sudah diterapkan.
 - Tidak menambah fitur di luar README.
@@ -142,7 +146,7 @@ Detail tugas ada di `docs/PLAN.md`. Urutannya mengikuti dependensi:
 12. Portal warga, keluhan, pengumuman, notifikasi
 13. Laporan dan ekspor
 14. Cron, header keamanan, unggahan berkas, audit lengkap
-15. Deployment dan E2E
+15. Verifikasi regresi lokal dan kesiapan fitur
 
 Tugas di satu fase boleh dikerjakan paralel jika tidak saling bergantung, tetapi status tiap tugas tetap dicatat.
 

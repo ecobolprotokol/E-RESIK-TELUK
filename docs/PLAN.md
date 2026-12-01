@@ -11,11 +11,18 @@
 
 ## Fase 1 - Basis Data dan Konfigurasi
 
-| ID   | Tugas                                                    | Bagian README | Dependensi | Status   |
-| ---- | -------------------------------------------------------- | ------------- | ---------- | -------- |
-| F1-1 | Tambahkan validasi env, koneksi Neon, dan Drizzle        | 7, 10, 12     | F0-4       | menunggu |
-| F1-2 | Tambahkan skema awal, pengaturan, migrasi, dan seed aman | 3.17, 5, 12   | F1-1       | menunggu |
+| ID   | Tugas                                                         | Bagian README | Dependensi | Status        |
+| ---- | ------------------------------------------------------------- | ------------- | ---------- | ------------- |
+| F1-1 | Tambahkan validasi env, koneksi PostgreSQL lokal, dan Drizzle | 7, 10, 12     | F0-4       | siap          |
+| F1-2 | Tambahkan skema awal, pengaturan, migrasi, dan seed aman      | 3.17, 5, 12   | F1-1       | menunggu F1-1 |
 
 ## Fase 2 dan seterusnya
 
-Urutan pelaksanaan mengikuti fase pada [AGENTS.md](../AGENTS.md): autentikasi; data induk; tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal; laporan; cron dan keamanan; deployment dan E2E.
+Urutan pelaksanaan mengikuti fase pada [AGENTS.md](../AGENTS.md): autentikasi dan hak akses; data induk; tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
+
+## Kriteria penyelesaian proyek
+
+- Seluruh fitur pada README selesai dan berfungsi.
+- Integrasi Neon/Vercel dan deployment bukan kriteria penerimaan pada fase mana pun.
+- Seluruh alur dapat dijalankan dan diverifikasi lokal dengan PostgreSQL sungguhan untuk tes integrasi.
+- Konfigurasi infrastruktur dipisahkan dari aturan bisnis agar dapat disesuaikan kelak.
