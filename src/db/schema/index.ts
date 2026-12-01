@@ -1,4 +1,5 @@
 export { auditLogs } from "./audit-logs";
+export { billNumberCounters, billStatusEnum, bills } from "./bills";
 export { customerCategories } from "./categories";
 export {
   customerCodeSequence,

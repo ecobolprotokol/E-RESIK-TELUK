@@ -2,6 +2,7 @@ import { getEnvironment } from "@/env";
 import { auth } from "@/lib/auth";
 import {
   canAccess,
+  roleRequiresRegion,
   toAccessActor,
   type AccessPermission,
 } from "@/lib/access-control";
@@ -27,6 +28,20 @@ export async function authorizeRequest(
     };
   }
 
+  return authorizeAuthenticatedSession(request, permission);
+}
+
+export async function authorizeReadRequest(
+  request: Request,
+  permission: AccessPermission,
+): Promise<RequestAuthorization> {
+  return authorizeAuthenticatedSession(request, permission);
+}
+
+async function authorizeAuthenticatedSession(
+  request: Request,
+  permission: AccessPermission,
+): Promise<RequestAuthorization> {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user.isActive) {
     return {
@@ -39,7 +54,11 @@ export async function authorizeRequest(
   }
 
   const actor = toAccessActor(session.user);
-  if (!actor || !canAccess(actor, permission)) {
+  const scope =
+    actor && roleRequiresRegion(actor.role)
+      ? { regionId: actor.regionId }
+      : undefined;
+  if (!actor || !canAccess(actor, permission, scope)) {
     return {
       authorized: false,
       response: Response.json(

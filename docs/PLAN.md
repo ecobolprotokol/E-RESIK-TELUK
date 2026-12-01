@@ -37,9 +37,18 @@
 | ---- | -------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------- |
 | F4-1 | Implementasikan tarif berversi per kategori/wilayah, tanggal berlaku, dasar hukum, dan persetujuan | 3.4, 4        | F3-1       | selesai |
 
+## Fase 5 - Tagihan
+
+| ID   | Tugas                                                                                       | Bagian README  | Dependensi | Status  |
+| ---- | ------------------------------------------------------------------------------------------- | -------------- | ---------- | ------- |
+| F5-1 | Tambahkan skema tagihan, pemilihan tarif berlaku, nomor berurutan, dan generator idempotent | 3.5, 3.15, 5   | F4-1       | selesai |
+| F5-2 | Implementasikan pratinjau dan penerbitan manual per wilayah dengan akses dan notifikasi     | 3.5, 3.15, 4   | F5-1       | selesai |
+| F5-3 | Implementasikan PDF tagihan individual/massal dan pemanggil jadwal otomatis yang aman       | 3.5, 7, 10     | F5-1       | selesai |
+| F5-4 | Verifikasi lokal penuh F5 dan dokumentasikan hasilnya                                       | 3.5, 5, 11, 13 | F5-2, F5-3 | selesai |
+
 ## Fase berikutnya
 
-Urutan pelaksanaan selanjutnya mengikuti [AGENTS.md](../AGENTS.md): tarif; tagihan; pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
+Urutan pelaksanaan selanjutnya mengikuti [AGENTS.md](../AGENTS.md): pembayaran; tunggakan; setoran; kas; operasional; penyuluhan; portal, keluhan, dan pengumuman; laporan; cron, keamanan, dan audit; lalu regresi lokal dan E2E.
 
 ## Kriteria penyelesaian proyek
 

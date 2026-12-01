@@ -375,22 +375,23 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 
 ## 11. Perintah
 
-| Perintah                | Fungsi                          |
-| ----------------------- | ------------------------------- |
-| `pnpm dev`              | Server pengembangan             |
-| `pnpm build`            | Build produksi                  |
-| `pnpm start`            | Menjalankan hasil build         |
-| `pnpm lint`             | ESLint tanpa peringatan         |
-| `pnpm typecheck`        | Pemeriksaan tipe                |
-| `pnpm format:check`     | Memeriksa format Prettier       |
-| `pnpm test`             | Unit dan komponen               |
-| `pnpm test:integration` | Tes integrasi terhadap database |
-| `pnpm test:e2e`         | Skenario end-to-end Playwright  |
-| `pnpm db:generate`      | Membuat migrasi dari skema      |
-| `pnpm db:migrate`       | Menerapkan migrasi              |
-| `pnpm db:seed`          | Mengisi pengaturan awal         |
-| `pnpm db:bootstrap`     | Membuat akun Ketua awal         |
-| `pnpm db:studio`        | Drizzle Studio untuk inspeksi   |
+| Perintah                   | Fungsi                                             |
+| -------------------------- | -------------------------------------------------- |
+| `pnpm dev`                 | Server pengembangan                                |
+| `pnpm build`               | Build produksi                                     |
+| `pnpm start`               | Menjalankan hasil build                            |
+| `pnpm lint`                | ESLint tanpa peringatan                            |
+| `pnpm typecheck`           | Pemeriksaan tipe                                   |
+| `pnpm format:check`        | Memeriksa format Prettier                          |
+| `pnpm test`                | Unit dan komponen                                  |
+| `pnpm test:integration`    | Tes integrasi terhadap database                    |
+| `pnpm test:e2e`            | Skenario end-to-end Playwright                     |
+| `pnpm db:generate`         | Membuat migrasi dari skema                         |
+| `pnpm db:migrate`          | Menerapkan migrasi                                 |
+| `pnpm db:seed`             | Mengisi pengaturan awal                            |
+| `pnpm db:bootstrap`        | Membuat akun Ketua awal                            |
+| `pnpm db:studio`           | Drizzle Studio untuk inspeksi                      |
+| `pnpm task:generate-bills` | Memanggil tugas penerbitan tagihan terjadwal lokal |
 
 ---
 

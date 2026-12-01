@@ -17,10 +17,12 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "db:bootstrap": "tsx scripts/bootstrap-admin.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "task:generate-bills": "tsx scripts/run-bill-scheduler.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",
+    "@react-pdf/renderer": "^4.9.2",
     "better-auth": "^1.7.29",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",

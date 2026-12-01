@@ -97,3 +97,31 @@
 - Pilihan: Satu usulan atau tarif disetujui per kategori, lingkup wilayah, dan tanggal berlaku. Tarif ditolak tetap menjadi riwayat tetapi tidak menghalangi usulan pengganti dengan tanggal yang sama. Alasan wajib disimpan untuk persetujuan maupun penolakan. Database mengizinkan hanya transisi satu kali dari diusulkan ke status akhir dan menolak perubahan atau penghapusan tarif setelahnya.
 - Alasan: Kunci tersebut mencegah dua nilai aktif untuk versi efektif yang sama; alasan pada kedua keputusan menjaga jejak pertimbangan Ketua; constraint dan trigger melindungi aturan versi di luar validasi layanan.
 - Dampak: Tarif umum dan tarif khusus wilayah dapat memiliki tanggal berlaku yang sama. README belum menentukan prioritas tarif khusus wilayah ketika tagihan memilih tarif; pemilihan itu ditunda ke fase tagihan dan harus diputuskan sebelum implementasi generate tagihan. Audit dan notifikasi untuk usulan/keputusan disimpan dalam transaksi yang sama; tampilan notifikasi umum tetap mengikuti fase notifikasi.
+
+## 2026-12-01 - Pemilihan tarif untuk tagihan bulanan
+
+- Masalah: README menetapkan tarif berdasarkan kategori, wilayah opsional, dan tanggal berlaku, tetapi belum menetapkan prioritas tarif saat tagihan bulanan dibuat.
+- Pilihan: Pilih tarif disetujui terbaru yang berlaku pada hari pertama periode. Tarif untuk wilayah terdekat dalam hierarki pelanggan mengalahkan tarif wilayah induk; tarif wilayah mengalahkan tarif umum. Jika tidak ada tarif wilayah yang berlaku, gunakan tarif umum yang berlaku.
+- Alasan: Urutan spesifik-ke-umum mengikuti hierarki RW/RT/blok dan menghasilkan satu nilai deterministik untuk satu periode bulanan, termasuk saat tarif berubah di tengah bulan.
+- Dampak: Tarif yang berlaku pada tanggal pertama periode dipakai untuk seluruh tagihan periode tersebut. Pemilihan dilakukan ulang hanya untuk tagihan yang belum pernah dibuat; tagihan yang ada tidak berubah ketika tarif baru diterbitkan.
+
+## 2026-12-01 - Kelayakan dan jatuh tempo tagihan
+
+- Masalah: README tidak mengatur prorata pelanggan yang mulai atau berhenti layanan di tengah bulan, maupun jatuh tempo tanggal yang tidak tersedia pada bulan tertentu.
+- Pilihan: Tagihkan satu tarif bulanan penuh jika masa layanan pelanggan beririsan dengan periode; tetapkan jatuh tempo pada tanggal pengaturan, dibatasi ke hari terakhir bulan jika diperlukan.
+- Alasan: Tidak menambahkan rumus prorata yang tidak ditentukan README, dan tetap menghormati tanggal jatuh tempo tanpa menghasilkan tanggal kalender yang tidak valid.
+- Dampak: Tanggal mulai harus sebelum/di dalam akhir periode dan tanggal berhenti harus setelah/di dalam awal periode agar periode memenuhi syarat; tagihan selalu memakai bilangan Rupiah bulat.
+
+## 2026-12-01 - Nomor dokumen tagihan
+
+- Masalah: README mensyaratkan nomor tagihan berurutan per tahun tanpa celah, tetapi belum menetapkan formatnya atau mekanisme pengalokasian.
+- Pilihan: Gunakan format `TAG-YYYY-NNNNNN` dan pencacah baris database per tahun yang dikunci serta diperbarui di transaksi penerbitan.
+- Alasan: Pencacah transaksional dapat dikembalikan bersama transaksi gagal, tidak seperti sequence PostgreSQL yang dapat meninggalkan celah saat rollback.
+- Dampak: Nomor diberikan saat tagihan diterbitkan; pembatalan tidak menghapus atau menggunakan ulang nomor.
+
+## 2026-12-01 - Snapshot tagihan dan pencatatan denda
+
+- Masalah: Data pelanggan dapat berubah setelah tagihan terbit, dan README mensyaratkan pokok serta denda tercatat terpisah.
+- Pilihan: Simpan snapshot kode/nama/alamat pelanggan, wilayah, kategori, tarif, periode, dan nominal pada tagihan; pokok tidak dapat diubah setelah diterbitkan. Kolom denda terpisah dan dimulai dari nol ketika tagihan dibuat.
+- Alasan: Dokumen dan riwayat tagihan harus tetap merepresentasikan data saat diterbitkan; rumus denda belum ditentukan README dan pengaturan denda default nonaktif.
+- Dampak: Perubahan data pelanggan atau tarif berikutnya tidak mengubah tagihan lama. Perhitungan denda aktif ditangani pada fase tunggakan dengan batas pengaturan yang ada.

@@ -40,6 +40,13 @@ export default async function Home() {
                 </Link>
               </nav>
             ) : null}
+            {session.user.role === "seksi_iuran" ? (
+              <nav className="mt-4 flex justify-center gap-4">
+                <Link className="text-teal-800 underline" href="/bills">
+                  Tagihan
+                </Link>
+              </nav>
+            ) : null}
             <SignOutButton />
           </>
         ) : (

@@ -37,7 +37,12 @@ const expectedPermissions: Record<
     "cash.manage",
     "periods.close",
   ],
-  seksi_iuran: ["collections.manage", "payments.cash.record", "arrears.manage"],
+  seksi_iuran: [
+    "collections.manage",
+    "payments.cash.record",
+    "arrears.manage",
+    "bills.manage",
+  ],
   seksi_operasional: ["operations.manage"],
   seksi_penyuluhan: ["education.manage"],
   warga: ["citizen.records.read", "citizen.complaints.manage"],
