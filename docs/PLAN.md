@@ -14,7 +14,7 @@
 | ID   | Tugas                                                         | Bagian README | Dependensi | Status  |
 | ---- | ------------------------------------------------------------- | ------------- | ---------- | ------- |
 | F1-1 | Tambahkan validasi env, koneksi PostgreSQL lokal, dan Drizzle | 7, 10, 12     | F0-4       | selesai |
-| F1-2 | Tambahkan skema awal, pengaturan, migrasi, dan seed aman      | 3.17, 5, 12   | F1-1       | siap    |
+| F1-2 | Tambahkan skema awal, pengaturan, migrasi, dan seed aman      | 3.17, 5, 12   | F1-1       | selesai |
 
 ## Fase 2 dan seterusnya
 

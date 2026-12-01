@@ -333,16 +333,13 @@ openssl rand -base64 48
 # 3. Terapkan migrasi ke PostgreSQL lokal
 pnpm db:migrate
 
-# 4. Buat Super Admin pertama (idempoten)
-pnpm db:bootstrap
-
-# 5. Jalankan aplikasi
+# 4. Jalankan aplikasi
 pnpm dev
 ```
 
-Buka `http://localhost:3000` dan masuk dengan akun dari langkah 4.
+Fungsi autentikasi dan pembuatan akun awal akan tersedia pada fase autentikasi.
 
-Untuk data contoh di database lokal:
+Untuk mengisi pengaturan awal pada database lokal:
 
 ```bash
 pnpm db:seed
@@ -356,15 +353,15 @@ Perintah seed menolak berjalan saat `NODE_ENV=production` atau `VERCEL_ENV=produ
 
 Variabel divalidasi sebelum koneksi database atau layanan yang membutuhkannya digunakan. Konfigurasi wajib yang tidak valid menghasilkan galat validasi.
 
-| Nama                       | Wajib               | Sumber           | Keterangan                                              |
-| -------------------------- | ------------------- | ---------------- | ------------------------------------------------------- |
-| `DATABASE_URL`             | Ya                  | PostgreSQL lokal | URL koneksi database pengembangan atau pengujian        |
-| `BETTER_AUTH_SECRET`       | Ya                  | Manual           | Minimal 32 karakter acak                                |
-| `BETTER_AUTH_URL`          | Ya                  | Manual           | URL dasar aplikasi, misalnya `http://localhost:3000`    |
-| `APP_URL`                  | Ya                  | Manual           | URL aplikasi untuk tautan di dokumen                    |
-| `CRON_SECRET`              | Ya                  | Manual           | Minimal 32 karakter acak; memverifikasi permintaan cron |
-| `BOOTSTRAP_ADMIN_EMAIL`    | Saat `db:bootstrap` | Manual           | Email Super Admin pertama                               |
-| `BOOTSTRAP_ADMIN_PASSWORD` | Saat `db:bootstrap` | Manual           | Kata sandi Super Admin pertama, minimal 12 karakter     |
+| Nama                       | Wajib                             | Sumber           | Keterangan                                              |
+| -------------------------- | --------------------------------- | ---------------- | ------------------------------------------------------- |
+| `DATABASE_URL`             | Ya                                | PostgreSQL lokal | URL koneksi database pengembangan atau pengujian        |
+| `BETTER_AUTH_SECRET`       | Ya                                | Manual           | Minimal 32 karakter acak                                |
+| `BETTER_AUTH_URL`          | Ya                                | Manual           | URL dasar aplikasi, misalnya `http://localhost:3000`    |
+| `APP_URL`                  | Ya                                | Manual           | URL aplikasi untuk tautan di dokumen                    |
+| `CRON_SECRET`              | Ya                                | Manual           | Minimal 32 karakter acak; memverifikasi permintaan cron |
+| `BOOTSTRAP_ADMIN_EMAIL`    | Saat pembuatan akun awal tersedia | Manual           | Email Super Admin pertama                               |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Saat pembuatan akun awal tersedia | Manual           | Kata sandi Super Admin pertama, minimal 12 karakter     |
 
 Pengaturan lokal ditentukan di `.env.local`; kode tidak boleh mensyaratkan `VERCEL_ENV`. Konfigurasi infrastruktur harus terpisah dari aturan bisnis agar dapat disesuaikan kelak tanpa mengubah fitur aplikasi.
 
@@ -385,9 +382,9 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 | `pnpm test`             | Unit dan komponen               |
 | `pnpm test:integration` | Tes integrasi terhadap database |
 | `pnpm test:e2e`         | Skenario end-to-end Playwright  |
+| `pnpm db:generate`      | Membuat migrasi dari skema      |
 | `pnpm db:migrate`       | Menerapkan migrasi              |
-| `pnpm db:bootstrap`     | Membuat Super Admin pertama     |
-| `pnpm db:seed`          | Data contoh untuk pengembangan  |
+| `pnpm db:seed`          | Mengisi pengaturan awal         |
 | `pnpm db:studio`        | Drizzle Studio untuk inspeksi   |
 
 ---
@@ -399,6 +396,8 @@ Variabel rahasia tidak boleh di-commit. Berkas `.env.local` sudah masuk `.gitign
 - Migrasi dijalankan secara eksplisit ke database lokal dengan `pnpm db:migrate`. Proses build tidak mengubah database.
 - Perubahan harus kompatibel mundur. Kolom baru ditambahkan lebih dulu. Kolom lama dihapus pada migrasi berikutnya, setelah kode lama tidak lagi digunakan.
 - Integritas dijaga oleh foreign key, constraint `CHECK` (misalnya `dibayar` tidak boleh melebihi total), dan indeks unik.
+- Pengaturan kelurahan disimpan sebagai satu baris konfigurasi. Nilai awal yang diketahui diisi melalui migrasi; detail rekening, alamat, dan penanda tangan yang belum diberikan tetap kosong.
+- Audit log menyimpan aktor, aksi, entitas, nilai sebelum/sesudah, serta waktu UTC. Database menolak perubahan dan penghapusan baris audit.
 
 ---
 

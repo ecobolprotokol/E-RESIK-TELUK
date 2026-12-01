@@ -11,12 +11,12 @@
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration": "pnpm db:migrate && vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
-    "db:migrate": "node scripts/db-status.mjs migrate",
-    "db:bootstrap": "node scripts/db-status.mjs bootstrap",
-    "db:seed": "node scripts/db-status.mjs seed",
-    "db:studio": "node scripts/db-status.mjs studio"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -42,6 +42,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

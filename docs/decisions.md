@@ -27,3 +27,10 @@
 - Pilihan: Gunakan `postgres` bersama Drizzle ORM dan ambil URL koneksi dari `DATABASE_URL`.
 - Alasan: Menjaga kode aplikasi pada PostgreSQL standar dan mengisolasi akses database di `src/db`.
 - Dampak: Pengembangan memakai PostgreSQL lokal; penyesuaian infrastruktur di masa mendatang tetap terpisah dari aturan bisnis.
+
+## 2026-12-01 - Pengaturan awal dan audit
+
+- Masalah: Pengaturan kelurahan perlu tersimpan di database, sedangkan audit harus tahan terhadap perubahan setelah dicatat.
+- Pilihan: Simpan pengaturan sebagai satu baris `app_settings` dengan constraint singleton; tetapkan default README yang diketahui pada migrasi; biarkan detail pengelola yang belum diberikan kosong. Simpan audit pada `audit_logs` dan tolak UPDATE/DELETE melalui trigger database. `actor_id` nullable sampai skema autentikasi tersedia.
+- Alasan: Menegakkan nilai default dan sifat append-only di database tanpa menebak data pengelola atau membuat dependensi prematur pada skema autentikasi.
+- Dampak: Seed pengaturan bersifat idempoten dan menolak production; identitas aktor dapat dihubungkan pada fase autentikasi.
